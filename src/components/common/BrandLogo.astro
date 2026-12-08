@@ -1,0 +1,31 @@
+---
+interface Props {
+  sizeClass?: string;
+}
+
+const { sizeClass = 'h-9 w-9' } = Astro.props;
+---
+
+<span
+  class:list={[
+    'inline-flex shrink-0 items-center justify-center rounded-xl bg-[#0F2342] shadow-xs ring-1 ring-white/10 dark:bg-slate-900 dark:ring-blue-500/30',
+    sizeClass,
+  ]}
+>
+  <svg class="h-full w-full p-1" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+    <path
+      d="M16 47L29.5 16.5C30.4 14.5 33.6 14.5 34.5 16.5L48 47"
+      stroke="#FFFFFF"
+      stroke-width="5"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    />
+    <path
+      d="M20 37.5C25 33.5 30 39 36 35C39 33 41.8 34 44 35.5"
+      stroke="#14B8A6"
+      stroke-width="4.5"
+      stroke-linecap="round"
+    />
+    <circle cx="47" cy="17" r="4.5" fill="#3B82F6" />
+  </svg>
+</span>
