@@ -1,8 +1,8 @@
 ---
-title: "IOCL Apprentice Recruitment 2026 (Eastern Region) – 409 Technician, Graduate & Trade Posts"
+title: "IOCL Marketing Division (Eastern Region) Apprentice 2026 – 409 Posts"
 organization: "Indian Oil Corporation Limited (IOCL) – Marketing Division (ER)"
 category: "central-government-jobs"
-location: "Eastern & North-Eastern Region (including Assam)"
+location: "Eastern & North-Eastern India (Assam, NE States, WB, Bihar, Odisha, Jharkhand)"
 districts:
   - "kamrup-metropolitan"
   - "dibrugarh"
@@ -14,57 +14,59 @@ qualification:
   - "ITI"
   - "Diploma"
   - "Graduate"
+  - "Class 12 Pass"
 publishedAt: "2026-11-13"
 updatedAt: "2026-12-08"
 applicationStart: "2026-11-13"
 applicationEnd: "2026-12-12"
 status: "open"
 officialWebsite: "https://www.iocl.com"
-applyUrl: "https://www.iocl.com"
+applyUrl: "https://www.apprenticeshipindia.gov.in/"
 ageLimit: "18 to 24 years (with relaxation for SC/ST/OBC-NCL/PwBD as per rules)"
 applicationFee: "No application fee"
 selectionProcess:
-  - "Shortlisting / Written Assessment as per IOCL Apprentice Norms"
+  - "Merit / Shortlisting based on qualifying marks as per IOCL norms"
   - "Document Verification"
 importantDates:
   - label: "Online Application Start Date"
     date: "13 Nov 2026"
   - label: "Last Date to Apply Online"
-    date: "12 Dec 2026 (5:00 PM)"
+    date: "12 Dec 2026 (5:00 PM IST)"
 vacancyBreakdown:
   - postName: "Technician, Graduate & Trade Apprentices (IOCL/MKTG/ER/APPR/2026-27)"
     vacancies: 409
-    qualification: "ITI / 3-Year Engineering Diploma / Graduation in relevant trades & disciplines"
+    qualification: "ITI (Trade Apprentice), 3-Year Engineering Diploma (Technician), or BA/B.Com/B.Sc/BBA (Graduate Apprentice)"
 requiredDocuments:
-  - "NAPS / NATS Apprentice Portal Registration Number"
-  - "Class 10 Certificate & ITI / Diploma / Graduation Mark Sheets"
+  - "NAPS (apprenticeshipindia.gov.in) or NATS (nats.education.gov.in) Registration"
+  - "Class 10, Class 12, ITI / Diploma / Graduation Mark Sheets"
   - "Caste / PwBD Certificate (if applicable) & Aadhaar Card"
 faqs:
   - question: "What is the last date for IOCL Marketing Division (Eastern Region) Apprentice 2026?"
-    answer: "Online applications close on 12 December 2026 at 5:00 PM."
-  - question: "Is NAPS or NATS portal registration mandatory before applying on iocl.com?"
-    answer: "Yes, candidates must register on the respective NAPS or NATS apprenticeship portal before completing the IOCL application."
+    answer: "Online applications close on 12 December 2026 at 5:00 PM IST."
+  - question: "Which portal should candidates use to apply?"
+    answer: "Trade Apprentices / DEOs apply via NAPS (apprenticeshipindia.gov.in), while Technician & Graduate Apprentices apply via NATS (nats.education.gov.in) against the IOCL Marketing Division – Eastern Region establishment ID."
 featured: true
 verified: true
 isDemo: false
 tags:
   - "IOCL"
+  - "Marketing Division"
   - "Apprentice"
   - "Eastern Region"
   - "ITI"
   - "Diploma"
   - "Graduate"
-description: "IOCL Marketing Division (Eastern Region) Advt. No. IOCL/MKTG/ER/APPR/2026-27 recruitment for 409 Technician, Graduate & Trade Apprentices. Last date: 12 Dec 2026."
+description: "IOCL Marketing Division (Eastern Region) Advt. No. IOCL/MKTG/ER/APPR/2026-27 recruitment for 409 Technician, Graduate & Trade Apprentices across Assam & NE states. Last date: 12 Dec 2026."
 ---
 
 ## Recruitment Overview
 
-**Indian Oil Corporation Limited (IOCL), Marketing Division (Eastern Region)** has published **Advt. No. IOCL/MKTG/ER/APPR/2026-27** for **409 Technician, Graduate, and Trade Apprentice** positions across states in the Eastern and North-Eastern region.
-
-*(Note: Separate IOCL Divisions including IOCL Pipelines Division (~500 posts, closing 12 Dec 2026) and IOCL Panipat Refinery (324 posts, closing 20 Dec 2026) also have active apprentice windows on `iocl.com`.)*
+**Indian Oil Corporation Limited (IOCL), Marketing Division (Eastern Region)** has published **Advt. No. IOCL/MKTG/ER/APPR/2026-27** for **409 Technician, Graduate (BA/B.Com/B.Sc/BBA), and Trade Apprentice (including ITI & Data Entry Operator)** positions across **Assam, Arunachal Pradesh, Manipur, Meghalaya, Mizoram, Nagaland, Sikkim, Tripura, West Bengal, Bihar, Odisha, Jharkhand, and Andaman & Nicobar Islands**.
 
 ## How to Apply
 
-1. Register on the official **NAPS** or **NATS** apprenticeship portal according to your trade/qualification.
-2. Visit `iocl.com` under **Careers → Apprenticeships** and open **IOCL/MKTG/ER/APPR/2026-27**.
-3. Complete the IOCL application form and submit it before **12 December 2026 (5:00 PM)**.
+1. Register on the appropriate official apprenticeship portal:
+   - **Trade Apprentices / Data Entry Operators:** NAPS Portal (`apprenticeshipindia.gov.in`)
+   - **Technician & Graduate Apprentices:** NATS Portal (`nats.education.gov.in`)
+2. Apply against the designated establishment ID for **IOCL Marketing Division – Eastern Region** and complete any regional preference steps listed in the official notice on `iocl.com`.
+3. Submit before **12 December 2026 (5:00 PM IST)**.
