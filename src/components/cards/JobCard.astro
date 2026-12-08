@@ -3,6 +3,7 @@ import type { JobEntry } from '@/utils/content';
 import { getCategoryShortLabel } from '@/utils/content';
 import { computeRecruitmentStatus, formatDate } from '@/utils/dates';
 import DemoBadge from '@/components/common/DemoBadge.astro';
+import PostArt from '@/components/common/PostArt.astro';
 import { MapPin, Users, GraduationCap, Calendar, ArrowRight, Building2, Banknote } from '@lucide/astro';
 
 interface Props {
@@ -32,6 +33,16 @@ const href = `/jobs/${id}/`;
   ]}
 >
   <div>
+    <div class="mb-4">
+      <PostArt
+        title={data.title}
+        organization={data.organization}
+        tags={data.tags}
+        category={data.category}
+        compact={true}
+      />
+    </div>
+
     <!-- Top Row: Category + Status + Demo -->
     <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
       <div class="flex flex-wrap items-center gap-1.5">

@@ -1,0 +1,279 @@
+---
+interface Props {
+  title: string;
+  organization: string;
+  tags?: string[];
+  category?: string;
+  compact?: boolean;
+}
+
+const { title, organization, tags = [], category = '', compact = false } = Astro.props;
+
+const hay = `${title} ${organization} ${tags.join(' ')} ${category}`.toLowerCase();
+
+type ArtTheme =
+  | 'defence'
+  | 'banking'
+  | 'energy'
+  | 'agriculture'
+  | 'judiciary'
+  | 'healthcare'
+  | 'scholarship'
+  | 'exam'
+  | 'education'
+  | 'guidance';
+
+function detectTheme(): ArtTheme {
+  if (/air force|afcat|assam rifles|indian army|agniveer|defence/.test(hay)) return 'defence';
+  if (/high court|law clerk|judiciary|legal/.test(hay)) return 'judiciary';
+  if (/reserve bank|rbi|sidbi|banking|finance/.test(hay)) return 'banking';
+  if (/oil india|iocl|refinery|pipelines|ongc.*apprentice/.test(hay)) return 'energy';
+  if (/agriculture|atma|icar|asrb|eamul|dairy|milk/.test(hay)) return 'agriculture';
+  if (/svnirtar|health|medical|nurse|rehabilitation/.test(hay)) return 'healthcare';
+  if (/scholarship|ishan uday|ongc merit/.test(hay)) return 'scholarship';
+  if (/admit card|answer key|nmms|syllabus|exam pattern|chsl/.test(hay)) return 'exam';
+  if (/study|guidance|verification|career desk/.test(hay)) return 'guidance';
+  return 'education';
+}
+
+const theme = detectTheme();
+
+const THEME_CONFIG: Record<
+  ArtTheme,
+  { bg: string; accent: string; secondary: string; label: string }
+> = {
+  defence: {
+    bg: 'from-[#0F2342] via-[#173664] to-[#1E4B85]',
+    accent: '#38BDF8',
+    secondary: '#14B8A6',
+    label: 'Defence & Uniformed Services',
+  },
+  banking: {
+    bg: 'from-[#0F2342] via-[#1B3A6B] to-[#0D4F6B]',
+    accent: '#FBBF24',
+    secondary: '#2DD4BF',
+    label: 'Banking & Financial Services',
+  },
+  energy: {
+    bg: 'from-[#13293D] via-[#1B4353] to-[#0D5C63]',
+    accent: '#FB923C',
+    secondary: '#2DD4BF',
+    label: 'Energy, Oil & PSU Sector',
+  },
+  agriculture: {
+    bg: 'from-[#0B3B2E] via-[#115E49] to-[#0F766E]',
+    accent: '#A3E635',
+    secondary: '#FACC15',
+    label: 'Agriculture, Dairy & Allied Sciences',
+  },
+  judiciary: {
+    bg: 'from-[#1E293B] via-[#0F2342] to-[#312E81]',
+    accent: '#F59E0B',
+    secondary: '#93C5FD',
+    label: 'Judiciary & Legal Services',
+  },
+  healthcare: {
+    bg: 'from-[#0F3D4C] via-[#0D5C63] to-[#0F766E]',
+    accent: '#34D399',
+    secondary: '#7DD3FC',
+    label: 'Healthcare & Rehabilitation',
+  },
+  scholarship: {
+    bg: 'from-[#1E1B4B] via-[#312E81] to-[#1D4ED8]',
+    accent: '#FBBF24',
+    secondary: '#38BDF8',
+    label: 'Scholarships & Financial Aid',
+  },
+  exam: {
+    bg: 'from-[#0F2342] via-[#1E3A8A] to-[#2563EB]',
+    accent: '#2DD4BF',
+    secondary: '#FDE047',
+    label: 'Examinations & Answer Keys',
+  },
+  education: {
+    bg: 'from-[#0F2342] via-[#163A70] to-[#0D9488]',
+    accent: '#5EEAD4',
+    secondary: '#93C5FD',
+    label: 'Higher Education & Institutions',
+  },
+  guidance: {
+    bg: 'from-[#1E293B] via-[#0F2342] to-[#0F766E]',
+    accent: '#2DD4BF',
+    secondary: '#60A5FA',
+    label: 'Study & Career Guidance',
+  },
+};
+
+const cfg = THEME_CONFIG[theme];
+---
+
+<figure
+  class:list={[
+    'relative overflow-hidden bg-gradient-to-br text-white select-none',
+    cfg.bg,
+    compact ? 'h-28 rounded-xl' : 'h-44 rounded-2xl sm:h-52',
+  ]}
+>
+  <!-- Subtle geometric pattern -->
+  <svg
+    class="pointer-events-none absolute inset-0 h-full w-full opacity-20"
+    viewBox="0 0 600 220"
+    preserveAspectRatio="xMidYMid slice"
+    aria-hidden="true"
+  >
+    <defs>
+      <pattern id={`grid-${theme}-${compact ? 'c' : 'f'}`} width="32" height="32" patternUnits="userSpaceOnUse">
+        <path d="M 32 0 L 0 0 0 32" fill="none" stroke="white" stroke-width="0.6" />
+      </pattern>
+    </defs>
+    <rect width="600" height="220" fill={`url(#grid-${theme}-${compact ? 'c' : 'f'})`} />
+    <circle cx="520" cy="40" r="110" fill={cfg.accent} opacity="0.18" />
+    <circle cx="80" cy="200" r="95" fill={cfg.secondary} opacity="0.16" />
+  </svg>
+
+  <!-- Topic-Specific Editorial Vector Illustration (Right side) -->
+  <svg
+    class:list={[
+      'pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 opacity-90',
+      compact ? 'h-22 w-28' : 'h-36 w-48 sm:right-6 sm:h-44 sm:w-60',
+    ]}
+    viewBox="0 0 240 160"
+    fill="none"
+    role="img"
+    aria-label={`${cfg.label} illustration for ${title}`}
+  >
+    {
+      theme === 'defence' && (
+        <g>
+          <path d="M20 130 Q80 95 130 115 T230 95" stroke={cfg.secondary} stroke-width="2.5" stroke-opacity="0.5" />
+          <path d="M120 26L164 44V82C164 110 144 130 120 140C96 130 76 110 76 82V44L120 26Z" fill="white" fill-opacity="0.12" stroke="white" stroke-width="3" />
+          <path d="M120 52L134 78L162 82L140 100L146 126L120 112L94 126L100 100L78 82L106 78L120 52Z" fill={cfg.accent} fill-opacity="0.85" />
+          <path d="M44 48L82 34L66 56L44 48Z" fill="white" fill-opacity="0.8" />
+        </g>
+      )
+    }
+
+    {
+      theme === 'banking' && (
+        <g>
+          <rect x="44" y="122" width="152" height="12" rx="4" fill="white" fill-opacity="0.85" />
+          <path d="M48 54L120 22L192 54H48Z" fill={cfg.accent} fill-opacity="0.85" />
+          <rect x="64" y="60" width="14" height="56" rx="3" fill="white" fill-opacity="0.75" />
+          <rect x="96" y="60" width="14" height="56" rx="3" fill="white" fill-opacity="0.75" />
+          <rect x="130" y="60" width="14" height="56" rx="3" fill="white" fill-opacity="0.75" />
+          <rect x="162" y="60" width="14" height="56" rx="3" fill="white" fill-opacity="0.75" />
+          <circle cx="188" cy="38" r="18" fill={cfg.secondary} fill-opacity="0.9" />
+          <path d="M182 32H194M182 38H194M186 32C190 32 191 38 186 38L193 46" stroke="#0F2342" stroke-width="2.2" stroke-linecap="round" />
+        </g>
+      )
+    }
+
+    {
+      theme === 'energy' && (
+        <g>
+          <path d="M24 126H216" stroke="white" stroke-width="3" stroke-opacity="0.5" stroke-linecap="round" />
+          <rect x="54" y="54" width="32" height="72" rx="4" fill="white" fill-opacity="0.16" stroke="white" stroke-width="2.5" />
+          <rect x="102" y="38" width="28" height="88" rx="4" fill="white" fill-opacity="0.22" stroke="white" stroke-width="2.5" />
+          <path d="M148 76H194V126H148V76Z" fill={cfg.secondary} fill-opacity="0.25" stroke={cfg.secondary} stroke-width="2.5" />
+          <path d="M170 28C170 28 188 46 188 58C188 68 180 74 170 74C160 74 152 68 152 58C152 46 170 28 170 28Z" fill={cfg.accent} />
+          <path d="M70 40V54M116 24V38" stroke={cfg.accent} stroke-width="3" stroke-linecap="round" />
+        </g>
+      )
+    }
+
+    {
+      theme === 'agriculture' && (
+        <g>
+          <path d="M20 124C65 98 115 104 165 118C190 124 210 120 225 114" stroke={cfg.accent} stroke-width="3" stroke-linecap="round" />
+          <path d="M120 128V44" stroke="white" stroke-width="3.5" stroke-linecap="round" />
+          <path d="M120 92C96 92 82 78 82 60C102 60 118 72 120 92Z" fill={cfg.accent} fill-opacity="0.9" />
+          <path d="M120 74C144 74 158 60 158 42C138 42 122 54 120 74Z" fill={cfg.secondary} fill-opacity="0.9" />
+          <circle cx="176" cy="46" r="16" fill={cfg.secondary} fill-opacity="0.85" />
+        </g>
+      )
+    }
+
+    {
+      theme === 'judiciary' && (
+        <g>
+          <path d="M120 28V126M84 126H156" stroke="white" stroke-width="4" stroke-linecap="round" />
+          <path d="M62 52H178" stroke={cfg.accent} stroke-width="3.5" stroke-linecap="round" />
+          <path d="M62 52L46 88H78L62 52Z" stroke="white" stroke-width="2.2" fill="white" fill-opacity="0.15" />
+          <path d="M178 52L162 88H194L178 52Z" stroke="white" stroke-width="2.2" fill="white" fill-opacity="0.15" />
+          <circle cx="120" cy="30" r="7" fill={cfg.accent} />
+        </g>
+      )
+    }
+
+    {
+      theme === 'healthcare' && (
+        <g>
+          <rect x="74" y="34" width="92" height="92" rx="20" fill="white" fill-opacity="0.14" stroke="white" stroke-width="2.5" />
+          <path d="M120 56V104M96 80H144" stroke={cfg.accent} stroke-width="10" stroke-linecap="round" />
+          <path d="M36 108H62L74 86L88 122L102 96H132" stroke={cfg.secondary} stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+        </g>
+      )
+    }
+
+    {
+      theme === 'scholarship' && (
+        <g>
+          <path d="M120 26L184 54L120 82L56 54L120 26Z" fill={cfg.accent} fill-opacity="0.9" />
+          <path d="M84 68V98C84 108 100 116 120 116C140 116 156 108 156 98V68" stroke="white" stroke-width="3" fill="white" fill-opacity="0.12" />
+          <circle cx="182" cy="108" r="18" fill={cfg.secondary} fill-opacity="0.9" />
+          <path d="M182 98L185 105L193 106L187 111L188 119L182 115L176 119L177 111L171 106L179 105L182 98Z" fill="#0F2342" />
+        </g>
+      )
+    }
+
+    {
+      theme === 'exam' && (
+        <g>
+          <rect x="64" y="24" width="96" height="114" rx="10" fill="white" fill-opacity="0.14" stroke="white" stroke-width="2.5" />
+          <path d="M84 52H140M84 72H140M84 92H122" stroke="white" stroke-width="3" stroke-linecap="round" stroke-opacity="0.75" />
+          <circle cx="164" cy="108" r="22" fill={cfg.accent} />
+          <path d="M154 108L161 115L175 101" stroke="#0F2342" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" />
+        </g>
+      )
+    }
+
+    {
+      theme === 'education' && (
+        <g>
+          <path d="M52 114V60L120 34L188 60V114" stroke="white" stroke-width="3" fill="white" fill-opacity="0.1" stroke-linejoin="round" />
+          <path d="M76 74V114M120 62V114M164 74V114" stroke="white" stroke-width="3" stroke-linecap="round" />
+          <path d="M40 116H200" stroke={cfg.accent} stroke-width="4" stroke-linecap="round" />
+          <circle cx="120" cy="48" r="7" fill={cfg.accent} />
+        </g>
+      )
+    }
+
+    {
+      theme === 'guidance' && (
+        <g>
+          <circle cx="114" cy="78" r="42" fill="white" fill-opacity="0.12" stroke="white" stroke-width="3" />
+          <path d="M114 48L124 78L114 108L104 78L114 48Z" fill={cfg.accent} />
+          <path d="M84 78L114 68L144 78L114 88L84 78Z" fill={cfg.secondary} fill-opacity="0.85" />
+        </g>
+      )
+    }
+  </svg>
+
+  <!-- Left Overlay Metadata -->
+  <div class:list={['relative z-10 flex h-full flex-col justify-between', compact ? 'p-3.5' : 'p-5 sm:p-7']}>
+    <span class="inline-flex w-fit items-center rounded-full border border-white/20 bg-white/10 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-white backdrop-blur-xs sm:text-xs">
+      {cfg.label}
+    </span>
+
+    <div class="max-w-[68%]">
+      <p class:list={['font-bold text-white/95 line-clamp-1', compact ? 'text-xs' : 'text-sm sm:text-base']}>
+        {organization}
+      </p>
+      {!compact && (
+        <p class="mt-0.5 text-xs text-white/75 line-clamp-1">
+          Axom Career Hub &bull; Verified Official Source Summary
+        </p>
+      )}
+    </div>
+  </div>
+</figure>

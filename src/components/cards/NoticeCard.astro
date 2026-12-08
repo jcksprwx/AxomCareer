@@ -1,5 +1,6 @@
 ---
 import DemoBadge from '@/components/common/DemoBadge.astro';
+import PostArt from '@/components/common/PostArt.astro';
 import { formatDate } from '@/utils/dates';
 import { Calendar, Building2, ArrowRight } from '@lucide/astro';
 
@@ -18,6 +19,10 @@ const { title, organization, publishedAt, status, href, isDemo = false, subtitle
 
 <article class="group relative flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-4 transition-all duration-200 hover:-translate-y-0.5 hover:border-blue-300 hover:shadow-sm dark:border-slate-800 dark:bg-slate-900 dark:hover:border-blue-700">
   <div>
+    <div class="mb-3">
+      <PostArt title={title} organization={organization} compact={true} />
+    </div>
+
     <div class="mb-2 flex items-center justify-between gap-2">
       <span class="inline-flex items-center rounded-md bg-teal-50 px-2 py-0.5 text-[11px] font-semibold text-teal-800 dark:bg-teal-950/60 dark:text-teal-300">
         {status}
