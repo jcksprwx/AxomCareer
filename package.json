@@ -2,6 +2,7 @@
   "name": "axom-career-hub",
   "type": "module",
   "version": "1.0.0",
+  "license": "MIT",
   "description": "Independent Assam & Northeast India career, recruitment, admit card, result, and education information portal.",
   "scripts": {
     "dev": "astro dev",

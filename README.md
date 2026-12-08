@@ -115,3 +115,9 @@ Write a concise, original summary of the notification here.
    - **Build command:** `npm run build`
    - **Build output directory:** `dist`
 4. Deploy. `public/_headers` is automatically applied by Cloudflare Pages for security headers and asset caching.
+
+---
+
+## License
+
+This project's source code is licensed under the [MIT License](LICENSE). Official government notifications and linked PDFs remain the property of their respective issuing authorities.
