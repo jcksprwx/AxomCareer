@@ -9,7 +9,7 @@ export const SITE_CONFIG = {
   author: 'Axom Career Hub Editorial Team',
   email: 'editorial@axomcareer.pages.dev',
   // Replace with your Google Search Console verification token when ready
-  googleSiteVerification: 'REPLACE_WITH_GSC_VERIFICATION_TOKEN',
+  googleSiteVerification: 'ShVbDR69Xww1Wk4GtW7kZ2qSSYohJOHZswB6dV-EsYQ',
   disclaimer:
     'Axom Career Hub is an independent career and educational information portal. We are NOT affiliated with, endorsed by, or an official website of the Government of Assam, Government of India, or any recruitment board. Always verify details from the official notification and official portal linked in every post.',
   social: {
