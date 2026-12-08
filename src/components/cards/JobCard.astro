@@ -1,0 +1,110 @@
+---
+import type { JobEntry } from '@/utils/content';
+import { getCategoryShortLabel } from '@/utils/content';
+import { computeRecruitmentStatus, formatDate } from '@/utils/dates';
+import DemoBadge from '@/components/common/DemoBadge.astro';
+import { MapPin, Users, GraduationCap, Calendar, ArrowRight, Building2, Banknote } from '@lucide/astro';
+
+interface Props {
+  job: JobEntry;
+  featuredStyle?: boolean;
+}
+
+const { job, featuredStyle = false } = Astro.props;
+const { data, id } = job;
+const statusInfo = computeRecruitmentStatus({
+  manualStatus: data.status,
+  applicationStart: data.applicationStart,
+  applicationEnd: data.applicationEnd,
+});
+const isClosingSoon = statusInfo.key === 'closing-soon';
+const href = `/jobs/${id}/`;
+---
+
+<article
+  class:list={[
+    'group relative flex flex-col justify-between rounded-2xl border bg-white p-5 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md dark:bg-slate-900',
+    isClosingSoon
+      ? 'border-amber-300 ring-1 ring-amber-200/70 dark:border-amber-700/80 dark:ring-amber-900/40'
+      : featuredStyle
+        ? 'border-blue-200/90 shadow-xs dark:border-blue-900/60'
+        : 'border-slate-200 dark:border-slate-800',
+  ]}
+>
+  <div>
+    <!-- Top Row: Category + Status + Demo -->
+    <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex flex-wrap items-center gap-1.5">
+        <span class="inline-flex items-center rounded-md bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+          {getCategoryShortLabel(data.category)}
+        </span>
+        {data.isDemo && <DemoBadge compact />}
+      </div>
+
+      <span class:list={['inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold', statusInfo.classes]}>
+        {statusInfo.label}
+      </span>
+    </div>
+
+    <!-- Organization -->
+    <div class="mb-1.5 flex items-center gap-1.5 text-xs font-medium text-blue-700 dark:text-blue-400">
+      <Building2 class="h-3.5 w-3.5 shrink-0" />
+      <span class="truncate">{data.organization}</span>
+    </div>
+
+    <!-- Title -->
+    <h3 class="mb-3 text-base font-bold leading-snug text-[#0F2342] transition-colors group-hover:text-blue-700 dark:text-white dark:group-hover:text-blue-400 sm:text-lg">
+      <a href={href} class="focus:outline-none">
+        <span class="absolute inset-0 rounded-2xl" aria-hidden="true" />
+        {data.title}
+      </a>
+    </h3>
+
+    <!-- Key Meta Grid -->
+    <dl class="mb-4 grid grid-cols-2 gap-x-3 gap-y-2 text-xs text-slate-600 dark:text-slate-300">
+      <div class="flex items-center gap-1.5">
+        <Users class="h-3.5 w-3.5 shrink-0 text-teal-600 dark:text-teal-400" />
+        <dd class="truncate">
+          <strong class="font-semibold text-slate-900 dark:text-slate-100">{data.vacancies}</strong> Vacancies
+        </dd>
+      </div>
+
+      <div class="flex items-center gap-1.5">
+        <MapPin class="h-3.5 w-3.5 shrink-0 text-slate-400" />
+        <dd class="truncate">{data.location}</dd>
+      </div>
+
+      <div class="col-span-2 flex items-center gap-1.5">
+        <GraduationCap class="h-3.5 w-3.5 shrink-0 text-slate-400" />
+        <dd class="truncate">{data.qualification.join(', ')}</dd>
+      </div>
+
+      {
+        data.salary && (
+          <div class="col-span-2 flex items-center gap-1.5">
+            <Banknote class="h-3.5 w-3.5 shrink-0 text-emerald-600 dark:text-emerald-400" />
+            <dd class="truncate font-medium text-slate-700 dark:text-slate-200">{data.salary}</dd>
+          </div>
+        )
+      }
+    </dl>
+  </div>
+
+  <!-- Footer Row: Deadline + View Details -->
+  <div class="flex items-center justify-between gap-3 border-t border-slate-100 pt-3.5 dark:border-slate-800">
+    <div class="flex items-center gap-1.5 text-xs">
+      <Calendar class="h-3.5 w-3.5 shrink-0 text-slate-400" />
+      <span class="text-slate-500 dark:text-slate-400">
+        Last Date:{' '}
+        <strong class:list={[isClosingSoon ? 'text-amber-700 dark:text-amber-300' : 'text-slate-800 dark:text-slate-200']}>
+          {formatDate(data.applicationEnd)}
+        </strong>
+      </span>
+    </div>
+
+    <span class="relative z-10 inline-flex items-center gap-1 text-xs font-semibold text-blue-700 transition-transform group-hover:translate-x-0.5 dark:text-blue-400">
+      View Details
+      <ArrowRight class="h-3.5 w-3.5" />
+    </span>
+  </div>
+</article>

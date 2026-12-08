@@ -1,0 +1,77 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Breadcrumbs from '@/components/common/Breadcrumbs.astro';
+import JobCard from '@/components/cards/JobCard.astro';
+import { ASSAM_DISTRICTS } from '@/data/districts';
+import { getPublishedJobs } from '@/utils/content';
+import { buildBreadcrumbSchema } from '@/utils/seo';
+import { MapPin, ArrowLeft } from '@lucide/astro';
+
+export async function getStaticPaths() {
+  const jobs = await getPublishedJobs();
+  return ASSAM_DISTRICTS.map((district) => ({
+    params: { slug: district.slug },
+    props: { district, allJobs: jobs },
+  }));
+}
+
+const { district, allJobs } = Astro.props;
+const matchingJobs = allJobs.filter(
+  (j) =>
+    j.data.districts.includes(district.slug) ||
+    j.data.location.toLowerCase().includes('all assam') ||
+    j.data.location.toLowerCase().includes('all districts') ||
+    j.data.location.toLowerCase().includes(district.name.toLowerCase())
+);
+
+const breadcrumbs = [
+  { name: 'Districts', url: '/districts/' },
+  { name: district.name, url: `/districts/${district.slug}/` },
+];
+---
+
+<BaseLayout
+  title={`${district.name} District Jobs & Recruitment 2026`}
+  description={`Latest government and private job notifications applicable to ${district.name} district (${district.zone}, HQ: ${district.headquarters}), Assam.`}
+  schemas={[buildBreadcrumbSchema(breadcrumbs)]}
+>
+  <div class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+    <Breadcrumbs items={breadcrumbs} />
+
+    <header class="mb-8 rounded-2xl border border-slate-200 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-slate-900 sm:p-8">
+      <div class="mb-2 inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-teal-700 dark:text-teal-400">
+        <MapPin class="h-4 w-4" />
+        <span>{district.zone} &bull; HQ: {district.headquarters}</span>
+      </div>
+      <h1 class="text-2xl font-extrabold text-[#0F2342] dark:text-white sm:text-3xl">
+        Jobs in {district.name} District
+      </h1>
+      <p class="mt-2 max-w-3xl text-sm text-slate-600 dark:text-slate-300 sm:text-base">
+        Showing district-specific openings and statewide Assam recruitment notifications open to
+        candidates in {district.name}.
+      </p>
+      <div class="mt-4">
+        <a href="/districts/" class="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-700 hover:underline dark:text-blue-400">
+          <ArrowLeft class="h-3.5 w-3.5" /> Back to all 35 Assam districts
+        </a>
+      </div>
+    </header>
+
+    {
+      matchingJobs.length > 0 ? (
+        <div class="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+          {matchingJobs.map((job) => <JobCard job={job} />)}
+        </div>
+      ) : (
+        <div class="rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center dark:border-slate-700 dark:bg-slate-900">
+          <p class="text-sm font-semibold text-slate-700 dark:text-slate-200">
+            No district-specific notifications are currently listed for {district.name}.
+          </p>
+          <a href="/jobs/" class="mt-3 inline-block rounded-lg bg-blue-600 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-700">
+            Browse All Assam &amp; Central Jobs
+          </a>
+        </div>
+      )
+    }
+  </div>
+</BaseLayout>

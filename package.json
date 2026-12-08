@@ -1,0 +1,25 @@
+{
+  "name": "assam-career-hub",
+  "type": "module",
+  "version": "1.0.0",
+  "description": "Independent Assam & Northeast India career, recruitment, admit card, result, and education information portal.",
+  "scripts": {
+    "dev": "astro dev",
+    "start": "astro dev",
+    "build": "astro build && pagefind --site dist",
+    "preview": "astro preview",
+    "check": "astro check && tsc --noEmit"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "^3.7.7",
+    "@lucide/astro": "^1.89.0",
+    "@tailwindcss/vite": "^4.3.5",
+    "astro": "^7.4.14",
+    "tailwindcss": "^4.3.5"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.8",
+    "pagefind": "^1.6.0",
+    "typescript": "^5.8.2"
+  }
+}

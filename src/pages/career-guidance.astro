@@ -1,0 +1,26 @@
+---
+import NoticeDirectoryPage from '@/components/jobs/NoticeDirectoryPage.astro';
+import { getPublishedSyllabus } from '@/utils/content';
+
+const entries = (await getPublishedSyllabus()).filter(
+  (e) => e.data.sectionType === 'career-guidance'
+);
+const items = entries.map((e) => ({
+  title: e.data.title,
+  organization: e.data.organization,
+  publishedAt: e.data.publishedAt,
+  status: e.data.status,
+  href: `/syllabus/${e.id}/`,
+  isDemo: e.data.isDemo,
+  subtitle: e.data.description,
+}));
+---
+
+<NoticeDirectoryPage
+  title="Career Guidance & Preparation Roadmaps"
+  description="Practical career advice, exam preparation roadmaps, and job-safety tips for students and job seekers in Assam and Northeast India."
+  intro="Actionable guidance on planning competitive exam preparation, verifying recruitment authenticity, and choosing career paths across public and private sectors."
+  items={items}
+  currentPath="/career-guidance/"
+  badgeLabel="Career Guidance"
+/>

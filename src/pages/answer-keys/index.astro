@@ -1,0 +1,24 @@
+---
+import NoticeDirectoryPage from '@/components/jobs/NoticeDirectoryPage.astro';
+import { getPublishedAnswerKeys } from '@/utils/content';
+
+const entries = await getPublishedAnswerKeys();
+const items = entries.map((e) => ({
+  title: e.data.title,
+  organization: e.data.organization,
+  publishedAt: e.data.publishedAt,
+  status: e.data.status,
+  href: `/answer-keys/${e.id}/`,
+  isDemo: e.data.isDemo,
+  subtitle: e.data.description,
+}));
+---
+
+<NoticeDirectoryPage
+  title="Official Answer Keys"
+  description="Provisional and final answer keys with objection submission windows for Assam and Central competitive exams."
+  intro="Access provisional and final answer key releases along with official objection submission guidelines."
+  items={items}
+  currentPath="/answer-keys/"
+  badgeLabel="Answer Keys & Objections"
+/>

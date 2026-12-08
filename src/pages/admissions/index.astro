@@ -1,0 +1,24 @@
+---
+import NoticeDirectoryPage from '@/components/jobs/NoticeDirectoryPage.astro';
+import { getPublishedAdmissions } from '@/utils/content';
+
+const entries = await getPublishedAdmissions();
+const items = entries.map((e) => ({
+  title: e.data.title,
+  organization: e.data.organization,
+  publishedAt: e.data.publishedAt,
+  status: e.data.status,
+  href: `/admissions/${e.id}/`,
+  isDemo: e.data.isDemo,
+  subtitle: e.data.description,
+}));
+---
+
+<NoticeDirectoryPage
+  title="Admission Updates & Entrance Exams"
+  description="University, college, polytechnic, B.Ed, and entrance examination admission notifications across Assam and Northeast India."
+  intro="Stay informed on UG, PG, Engineering, Medical, and Polytechnic admission schedules across Gauhati University, Dibrugarh University, Tezpur University, and state institutes."
+  items={items}
+  currentPath="/admissions/"
+  badgeLabel="Higher Education & Admissions"
+/>

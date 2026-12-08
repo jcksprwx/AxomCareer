@@ -1,0 +1,43 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Breadcrumbs from '@/components/common/Breadcrumbs.astro';
+import { SITE_CONFIG } from '@/data/site';
+import { buildBreadcrumbSchema } from '@/utils/seo';
+
+const breadcrumbs = [{ name: 'Privacy Policy', url: '/privacy-policy/' }];
+---
+
+<BaseLayout
+  title={`Privacy Policy — ${SITE_CONFIG.name}`}
+  description={`Privacy Policy for ${SITE_CONFIG.name}.`}
+  schemas={[buildBreadcrumbSchema(breadcrumbs)]}
+>
+  <article class="mx-auto max-w-4xl px-4 py-8 sm:px-6 lg:px-8">
+    <Breadcrumbs items={breadcrumbs} />
+    <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-slate-900 sm:p-8">
+      <h1 class="text-2xl font-extrabold text-[#0F2342] dark:text-white sm:text-3xl">Privacy Policy</h1>
+      <div class="article-prose mt-5">
+        <p>
+          {SITE_CONFIG.name} respects your privacy. This portal is built as a static website and does
+          not require user accounts, login credentials, or personal application data.
+        </p>
+        <h2>Information We Do Not Collect</h2>
+        <p>
+          We do not collect Aadhaar numbers, bank details, resumes, or recruitment application forms.
+          All job applications are submitted exclusively on third-party official government or
+          employer websites.
+        </p>
+        <h2>Local Preferences</h2>
+        <p>
+          Your browser's <code>localStorage</code> is used solely to remember your light/dark theme
+          preference.
+        </p>
+        <h2>External Links</h2>
+        <p>
+          Our pages link to external official portals (such as <code>.gov.in</code>, <code>.nic.in</code>,
+          and institutional websites). We are not responsible for the privacy practices of external websites.
+        </p>
+      </div>
+    </div>
+  </article>
+</BaseLayout>

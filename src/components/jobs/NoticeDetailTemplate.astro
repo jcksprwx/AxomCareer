@@ -1,0 +1,250 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Breadcrumbs from '@/components/common/Breadcrumbs.astro';
+import DemoBadge from '@/components/common/DemoBadge.astro';
+import { formatDate } from '@/utils/dates';
+import { buildArticleSchema, buildBreadcrumbSchema, buildCanonicalUrl } from '@/utils/seo';
+import {
+  Calendar,
+  Building2,
+  MapPin,
+  ExternalLink,
+  FileText,
+  ShieldCheck,
+  AlertTriangle,
+  HelpCircle,
+} from '@lucide/astro';
+
+interface Props {
+  title: string;
+  description: string;
+  organization: string;
+  publishedAt: Date;
+  updatedAt?: Date;
+  status: string;
+  location: string;
+  examDate?: string;
+  lastDate?: Date;
+  officialWebsite: string;
+  officialNotification?: string;
+  actionLabel: string;
+  actionUrl?: string;
+  isDemo?: boolean;
+  verified?: boolean;
+  sectionName: string;
+  sectionHref: string;
+  currentPath: string;
+  extraMeta?: { label: string; value: string }[];
+  faqs?: { question: string; answer: string }[];
+}
+
+const {
+  title,
+  description,
+  organization,
+  publishedAt,
+  updatedAt,
+  status,
+  location,
+  examDate,
+  lastDate,
+  officialWebsite,
+  officialNotification,
+  actionLabel,
+  actionUrl,
+  isDemo = false,
+  verified = false,
+  sectionName,
+  sectionHref,
+  currentPath,
+  extraMeta = [],
+  faqs = [],
+} = Astro.props;
+
+const breadcrumbs = [
+  { name: sectionName, url: sectionHref },
+  { name: title, url: currentPath },
+];
+
+const canonicalUrl = buildCanonicalUrl(currentPath);
+const schemas = [
+  buildBreadcrumbSchema(breadcrumbs),
+  buildArticleSchema({
+    title,
+    description,
+    url: canonicalUrl,
+    publishedAt,
+    updatedAt,
+    section: sectionName,
+  }),
+];
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  ogType="article"
+  schemas={schemas}
+  noindex={isDemo}
+>
+  <article class="mx-auto max-w-4xl px-4 py-8 sm:px-6 lg:px-8" data-pagefind-body>
+    <Breadcrumbs items={breadcrumbs} />
+
+    {
+      isDemo && (
+        <div
+          class="mb-6 rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900 dark:border-amber-800 dark:bg-amber-950/60 dark:text-amber-200"
+          role="note"
+        >
+          <div class="flex items-start gap-3">
+            <AlertTriangle class="mt-0.5 h-5 w-5 shrink-0 text-amber-600 dark:text-amber-400" />
+            <div>
+              <strong class="font-bold">DEMO ENTRY:</strong> This is a demonstration page for{' '}
+              {sectionName}. Official URLs and dates are placeholders.
+            </div>
+          </div>
+        </div>
+      )
+    }
+
+    <header class="mb-8 rounded-2xl border border-slate-200 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-slate-900 sm:p-8">
+      <div class="mb-3 flex flex-wrap items-center gap-2">
+        <a
+          href={sectionHref}
+          class="rounded-md bg-blue-50 px-2.5 py-1 text-xs font-semibold text-blue-700 dark:bg-blue-950 dark:text-blue-300"
+        >
+          {sectionName}
+        </a>
+        <span class="rounded-full border border-teal-200 bg-teal-50 px-3 py-0.5 text-xs font-semibold text-teal-800 dark:border-teal-800 dark:bg-teal-950/60 dark:text-teal-300">
+          {status}
+        </span>
+        {isDemo && <DemoBadge />}
+      </div>
+
+      <h1 class="text-2xl font-extrabold leading-tight text-[#0F2342] dark:text-white sm:text-3xl">
+        {title}
+      </h1>
+
+      <div class="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-slate-600 dark:text-slate-300">
+        <span class="inline-flex items-center gap-1.5 font-medium text-blue-700 dark:text-blue-400">
+          <Building2 class="h-4 w-4" /> {organization}
+        </span>
+        <span class="inline-flex items-center gap-1.5">
+          <MapPin class="h-4 w-4 text-slate-400" /> {location}
+        </span>
+        <span class="inline-flex items-center gap-1.5">
+          <Calendar class="h-4 w-4 text-slate-400" /> Published: {formatDate(publishedAt)}
+        </span>
+      </div>
+
+      <div class="mt-6 flex flex-wrap gap-3">
+        <a
+          href={actionUrl ?? officialWebsite}
+          target="_blank"
+          rel="noopener noreferrer nofollow"
+          class="inline-flex items-center gap-1.5 rounded-xl bg-[#0F2342] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-blue-700 dark:bg-blue-600 dark:hover:bg-blue-500"
+        >
+          {actionLabel} <ExternalLink class="h-4 w-4" />
+        </a>
+        {
+          officialNotification && (
+            <a
+              href={officialNotification}
+              target="_blank"
+              rel="noopener noreferrer nofollow"
+              class="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-800 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+            >
+              <FileText class="h-4 w-4 text-blue-600" /> Official Notice PDF
+            </a>
+          )
+        }
+      </div>
+    </header>
+
+    <div class="space-y-6">
+      <section class="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-slate-900">
+        <h2 class="mb-3 text-lg font-bold text-[#0F2342] dark:text-white">Summary Details</h2>
+        <dl class="grid grid-cols-1 gap-3 text-sm sm:grid-cols-2">
+          <div class="rounded-lg bg-slate-50 p-3 dark:bg-slate-800/60">
+            <dt class="text-xs font-medium text-slate-500 dark:text-slate-400">Organization</dt>
+            <dd class="mt-0.5 font-semibold text-slate-900 dark:text-white">{organization}</dd>
+          </div>
+          <div class="rounded-lg bg-slate-50 p-3 dark:bg-slate-800/60">
+            <dt class="text-xs font-medium text-slate-500 dark:text-slate-400">Status</dt>
+            <dd class="mt-0.5 font-semibold text-teal-700 dark:text-teal-300">{status}</dd>
+          </div>
+          {
+            examDate && (
+              <div class="rounded-lg bg-slate-50 p-3 dark:bg-slate-800/60">
+                <dt class="text-xs font-medium text-slate-500 dark:text-slate-400">Exam / Schedule Date</dt>
+                <dd class="mt-0.5 font-semibold text-slate-900 dark:text-white">{examDate}</dd>
+              </div>
+            )
+          }
+          {
+            lastDate && (
+              <div class="rounded-lg bg-slate-50 p-3 dark:bg-slate-800/60">
+                <dt class="text-xs font-medium text-slate-500 dark:text-slate-400">Last Date</dt>
+                <dd class="mt-0.5 font-semibold text-slate-900 dark:text-white">{formatDate(lastDate)}</dd>
+              </div>
+            )
+          }
+          {
+            extraMeta.map((m) => (
+              <div class="rounded-lg bg-slate-50 p-3 dark:bg-slate-800/60">
+                <dt class="text-xs font-medium text-slate-500 dark:text-slate-400">{m.label}</dt>
+                <dd class="mt-0.5 font-semibold text-slate-900 dark:text-white">{m.value}</dd>
+              </div>
+            ))
+          }
+        </dl>
+      </section>
+
+      <section class="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-slate-900 sm:p-8">
+        <div class="article-prose">
+          <slot />
+        </div>
+      </section>
+
+      <section class="rounded-2xl border border-slate-200 bg-slate-50 p-5 dark:border-slate-800 dark:bg-slate-900/70">
+        <div class="flex items-start gap-3">
+          <ShieldCheck class="mt-0.5 h-5 w-5 shrink-0 text-teal-600 dark:text-teal-400" />
+          <div class="text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+            <strong class="text-slate-900 dark:text-white">Source Verification:</strong>{' '}
+            {isDemo
+              ? 'Demo entry with placeholder URLs.'
+              : verified
+                ? 'Verified from official public portal.'
+                : 'Always confirm details on the official website.'}{' '}
+            Official Portal:{' '}
+            <a href={officialWebsite} target="_blank" rel="noopener noreferrer nofollow" class="text-blue-700 underline dark:text-blue-400">
+              {officialWebsite}
+            </a>
+          </div>
+        </div>
+      </section>
+
+      {
+        faqs.length > 0 && (
+          <section class="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-slate-900">
+            <div class="mb-3 flex items-center gap-2">
+              <HelpCircle class="h-5 w-5 text-blue-700 dark:text-blue-400" />
+              <h2 class="text-lg font-bold text-[#0F2342] dark:text-white">Frequently Asked Questions</h2>
+            </div>
+            <div class="divide-y divide-slate-200 dark:divide-slate-800">
+              {faqs.map((faq) => (
+                <details class="group py-3">
+                  <summary class="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-semibold text-slate-900 dark:text-white">
+                    <span>{faq.question}</span>
+                    <span class="text-slate-400 transition-transform group-open:rotate-180">▾</span>
+                  </summary>
+                  <p class="mt-2 text-sm text-slate-600 dark:text-slate-300">{faq.answer}</p>
+                </details>
+              ))}
+            </div>
+          </section>
+        )
+      }
+    </div>
+  </article>
+</BaseLayout>

@@ -1,0 +1,17 @@
+---
+interface Props {
+  compact?: boolean;
+}
+
+const { compact = false } = Astro.props;
+---
+
+<span
+  class:list={[
+    'inline-flex items-center rounded-md border border-amber-300 bg-amber-50 font-semibold uppercase tracking-wide text-amber-800 dark:border-amber-700/80 dark:bg-amber-950/60 dark:text-amber-300',
+    compact ? 'px-1.5 py-0.5 text-[10px]' : 'px-2 py-0.5 text-xs',
+  ]}
+  title="Demonstration entry for layout and functionality testing — not an active live notification"
+>
+  DEMO
+</span>

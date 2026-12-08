@@ -1,0 +1,151 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Breadcrumbs from '@/components/common/Breadcrumbs.astro';
+import NoticeCard from '@/components/cards/NoticeCard.astro';
+import { buildBreadcrumbSchema } from '@/utils/seo';
+import { Search, Filter } from '@lucide/astro';
+
+export interface NoticeDirectoryItem {
+  title: string;
+  organization: string;
+  publishedAt: Date;
+  status: string;
+  href: string;
+  isDemo?: boolean;
+  subtitle?: string;
+}
+
+interface Props {
+  title: string;
+  description: string;
+  intro: string;
+  items: NoticeDirectoryItem[];
+  currentPath: string;
+  badgeLabel?: string;
+}
+
+const {
+  title,
+  description,
+  intro,
+  items,
+  currentPath,
+  badgeLabel = 'Portal Updates',
+} = Astro.props;
+
+const breadcrumbs = [{ name: title, url: currentPath }];
+const schemas = [buildBreadcrumbSchema(breadcrumbs)];
+---
+
+<BaseLayout title={title} description={description} schemas={schemas}>
+  <div class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+    <Breadcrumbs items={breadcrumbs} />
+
+    <header class="mb-8 rounded-2xl border border-slate-200 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-slate-900 sm:p-8">
+      <div class="mb-2 text-xs font-bold uppercase tracking-wider text-teal-700 dark:text-teal-400">
+        {badgeLabel}
+      </div>
+      <h1 class="text-2xl font-extrabold tracking-tight text-[#0F2342] dark:text-white sm:text-3xl">
+        {title}
+      </h1>
+      <p class="mt-2 max-w-3xl text-sm leading-relaxed text-slate-600 dark:text-slate-300 sm:text-base">
+        {intro}
+      </p>
+    </header>
+
+    <div class="mb-6 flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs dark:border-slate-800 dark:bg-slate-900 sm:flex-row sm:items-center sm:justify-between">
+      <div class="relative flex-1">
+        <label for="notice-search" class="sr-only">Filter updates</label>
+        <Search class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+        <input
+          id="notice-search"
+          type="search"
+          placeholder={`Search ${title.toLowerCase()}...`}
+          class="w-full rounded-xl border border-slate-200 bg-slate-50 py-2 pl-9 pr-3 text-sm text-slate-900 placeholder-slate-400 focus:border-blue-500 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+        />
+      </div>
+
+      <div class="flex items-center gap-3">
+        <select
+          id="notice-sort"
+          class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-800 focus:border-blue-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+        >
+          <option value="newest">Sort: Newest First</option>
+          <option value="title">Sort: Title (A–Z)</option>
+        </select>
+        <span id="notice-count" class="text-xs font-medium text-slate-500 dark:text-slate-400">
+          {items.length} items
+        </span>
+      </div>
+    </div>
+
+    <div id="notice-grid" class="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+      {
+        items.map((item) => (
+          <div
+            class="notice-item"
+            data-title={item.title.toLowerCase()}
+            data-org={item.organization.toLowerCase()}
+            data-published={item.publishedAt.getTime()}
+          >
+            <NoticeCard
+              title={item.title}
+              organization={item.organization}
+              publishedAt={item.publishedAt}
+              status={item.status}
+              href={item.href}
+              isDemo={item.isDemo}
+              subtitle={item.subtitle}
+            />
+          </div>
+        ))
+      }
+    </div>
+
+    <div
+      id="notice-empty"
+      class="hidden rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center dark:border-slate-700 dark:bg-slate-900"
+    >
+      <Filter class="mx-auto mb-2 h-6 w-6 text-slate-400" />
+      <p class="text-sm font-semibold text-slate-700 dark:text-slate-200">No matching entries found.</p>
+    </div>
+  </div>
+</BaseLayout>
+
+<script is:inline>
+  (function () {
+    const search = document.getElementById('notice-search');
+    const sort = document.getElementById('notice-sort');
+    const grid = document.getElementById('notice-grid');
+    const empty = document.getElementById('notice-empty');
+    const count = document.getElementById('notice-count');
+    if (!grid) return;
+
+    const items = Array.from(grid.querySelectorAll('.notice-item'));
+
+    function update() {
+      const q = (search?.value || '').trim().toLowerCase();
+      const s = sort?.value || 'newest';
+      let visible = 0;
+
+      const sorted = [...items].sort((a, b) => {
+        if (s === 'title') return (a.dataset.title || '').localeCompare(b.dataset.title || '');
+        return Number(b.dataset.published) - Number(a.dataset.published);
+      });
+
+      sorted.forEach((el) => {
+        const hay = `${el.dataset.title} ${el.dataset.org}`;
+        const show = !q || hay.includes(q);
+        el.classList.toggle('hidden', !show);
+        if (show) visible++;
+        grid.appendChild(el);
+      });
+
+      if (empty) empty.classList.toggle('hidden', visible > 0);
+      if (count) count.textContent = `${visible} item${visible === 1 ? '' : 's'}`;
+    }
+
+    search?.addEventListener('input', update);
+    sort?.addEventListener('change', update);
+  })();
+</script>

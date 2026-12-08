@@ -1,0 +1,361 @@
+---
+import type { JobEntry } from '@/utils/content';
+import type { CollectionEntry } from 'astro:content';
+import { COMPETITIVE_EXAMS } from '@/data/categories';
+import { formatDate } from '@/utils/dates';
+import DemoBadge from '@/components/common/DemoBadge.astro';
+import {
+  Landmark,
+  Briefcase,
+  Building,
+  Ticket,
+  Award,
+  KeyRound,
+  GraduationCap,
+  Coins,
+  BookOpen,
+  Compass,
+  ArrowRight,
+  ChevronRight,
+} from '@lucide/astro';
+
+interface Props {
+  assamJobs: JobEntry[];
+  centralJobs: JobEntry[];
+  privateJobs: JobEntry[];
+  admitCards: CollectionEntry<'admit-cards'>[];
+  results: CollectionEntry<'results'>[];
+  answerKeys: CollectionEntry<'answer-keys'>[];
+  admissions: CollectionEntry<'admissions'>[];
+  scholarships: CollectionEntry<'scholarships'>[];
+  syllabusList: CollectionEntry<'syllabus'>[];
+}
+
+const {
+  assamJobs,
+  centralJobs,
+  privateJobs,
+  admitCards,
+  results,
+  answerKeys,
+  admissions,
+  scholarships,
+  syllabusList,
+} = Astro.props;
+
+const syllabusOnly = syllabusList.filter((s) => s.data.sectionType === 'syllabus');
+const guidanceOnly = syllabusList.filter(
+  (s) => s.data.sectionType === 'career-guidance' || s.data.sectionType === 'study-material'
+);
+---
+
+<section class="mx-auto max-w-7xl space-y-10 px-4 py-8 sm:px-6 lg:px-8">
+  <!-- Row 1: Assam Govt, Central Govt, Private Sector -->
+  <div class="grid grid-cols-1 gap-6 lg:grid-cols-3">
+    <!-- Latest Assam Government Jobs -->
+    <div class="reveal-item flex flex-col rounded-2xl border border-slate-200 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-slate-900">
+      <div class="mb-4 flex items-center justify-between border-b border-slate-100 pb-3 dark:border-slate-800">
+        <div class="flex items-center gap-2">
+          <Landmark class="h-5 w-5 text-blue-700 dark:text-blue-400" />
+          <h2 class="text-base font-bold text-[#0F2342] dark:text-white">Assam Government Jobs</h2>
+        </div>
+        <a href="/assam-government-jobs/" class="text-xs font-semibold text-blue-700 hover:underline dark:text-blue-400">
+          View all
+        </a>
+      </div>
+      <ul class="flex-1 space-y-3">
+        {
+          assamJobs.slice(0, 4).map((job) => (
+            <li class="group">
+              <a href={`/jobs/${job.id}/`} class="block rounded-lg p-2 transition-colors hover:bg-slate-50 dark:hover:bg-slate-800/70">
+                <div class="flex items-start justify-between gap-2">
+                  <span class="text-sm font-semibold text-slate-800 group-hover:text-blue-700 dark:text-slate-100 dark:group-hover:text-blue-400">
+                    {job.data.title}
+                  </span>
+                  {job.data.isDemo && <DemoBadge compact />}
+                </div>
+                <div class="mt-1 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+                  <span class="truncate">{job.data.vacancies} Posts</span>
+                  <span>Last: {formatDate(job.data.applicationEnd)}</span>
+                </div>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+
+    <!-- Central Government Jobs -->
+    <div class="reveal-item flex flex-col rounded-2xl border border-slate-200 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-slate-900">
+      <div class="mb-4 flex items-center justify-between border-b border-slate-100 pb-3 dark:border-slate-800">
+        <div class="flex items-center gap-2">
+          <Building class="h-5 w-5 text-teal-600 dark:text-teal-400" />
+          <h2 class="text-base font-bold text-[#0F2342] dark:text-white">Central Government Jobs</h2>
+        </div>
+        <a href="/central-government-jobs/" class="text-xs font-semibold text-blue-700 hover:underline dark:text-blue-400">
+          View all
+        </a>
+      </div>
+      <ul class="flex-1 space-y-3">
+        {
+          centralJobs.slice(0, 4).map((job) => (
+            <li class="group">
+              <a href={`/jobs/${job.id}/`} class="block rounded-lg p-2 transition-colors hover:bg-slate-50 dark:hover:bg-slate-800/70">
+                <div class="flex items-start justify-between gap-2">
+                  <span class="text-sm font-semibold text-slate-800 group-hover:text-blue-700 dark:text-slate-100 dark:group-hover:text-blue-400">
+                    {job.data.title}
+                  </span>
+                  {job.data.isDemo && <DemoBadge compact />}
+                </div>
+                <div class="mt-1 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+                  <span class="truncate">{job.data.vacancies} Posts</span>
+                  <span>Last: {formatDate(job.data.applicationEnd)}</span>
+                </div>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+
+    <!-- Private Sector Jobs -->
+    <div class="reveal-item flex flex-col rounded-2xl border border-slate-200 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-slate-900">
+      <div class="mb-4 flex items-center justify-between border-b border-slate-100 pb-3 dark:border-slate-800">
+        <div class="flex items-center gap-2">
+          <Briefcase class="h-5 w-5 text-indigo-600 dark:text-indigo-400" />
+          <h2 class="text-base font-bold text-[#0F2342] dark:text-white">Private Sector Jobs</h2>
+        </div>
+        <a href="/private-jobs/" class="text-xs font-semibold text-blue-700 hover:underline dark:text-blue-400">
+          View all
+        </a>
+      </div>
+      <ul class="flex-1 space-y-3">
+        {
+          privateJobs.slice(0, 4).map((job) => (
+            <li class="group">
+              <a href={`/jobs/${job.id}/`} class="block rounded-lg p-2 transition-colors hover:bg-slate-50 dark:hover:bg-slate-800/70">
+                <div class="flex items-start justify-between gap-2">
+                  <span class="text-sm font-semibold text-slate-800 group-hover:text-blue-700 dark:text-slate-100 dark:group-hover:text-blue-400">
+                    {job.data.title}
+                  </span>
+                  {job.data.isDemo && <DemoBadge compact />}
+                </div>
+                <div class="mt-1 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+                  <span class="truncate">{job.data.location}</span>
+                  <span>Last: {formatDate(job.data.applicationEnd)}</span>
+                </div>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      <div class="mt-4 border-t border-slate-100 pt-3 dark:border-slate-800">
+        <a href="/northeast-jobs/" class="inline-flex items-center gap-1 text-xs font-semibold text-teal-700 hover:underline dark:text-teal-400">
+          Also explore Northeast India Jobs <ChevronRight class="h-3.5 w-3.5" />
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Row 2: Admit Cards, Latest Results, Answer Keys -->
+  <div class="grid grid-cols-1 gap-6 lg:grid-cols-3">
+    <!-- Admit Cards -->
+    <div class="reveal-item rounded-2xl border border-slate-200 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-slate-900">
+      <div class="mb-4 flex items-center justify-between border-b border-slate-100 pb-3 dark:border-slate-800">
+        <div class="flex items-center gap-2">
+          <Ticket class="h-5 w-5 text-blue-700 dark:text-blue-400" />
+          <h2 class="text-base font-bold text-[#0F2342] dark:text-white">Admit Cards</h2>
+        </div>
+        <a href="/admit-cards/" class="text-xs font-semibold text-blue-700 hover:underline dark:text-blue-400">View all</a>
+      </div>
+      <ul class="space-y-2.5">
+        {
+          admitCards.slice(0, 4).map((item) => (
+            <li>
+              <a href={`/admit-cards/${item.id}/`} class="block rounded-lg p-2 transition-colors hover:bg-slate-50 dark:hover:bg-slate-800/70">
+                <div class="flex items-start justify-between gap-2">
+                  <span class="text-sm font-semibold text-slate-800 hover:text-blue-700 dark:text-slate-100">{item.data.title}</span>
+                  {item.data.isDemo && <DemoBadge compact />}
+                </div>
+                <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">{item.data.organization}</p>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+
+    <!-- Latest Results -->
+    <div class="reveal-item rounded-2xl border border-slate-200 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-slate-900">
+      <div class="mb-4 flex items-center justify-between border-b border-slate-100 pb-3 dark:border-slate-800">
+        <div class="flex items-center gap-2">
+          <Award class="h-5 w-5 text-emerald-600 dark:text-emerald-400" />
+          <h2 class="text-base font-bold text-[#0F2342] dark:text-white">Latest Results</h2>
+        </div>
+        <a href="/results/" class="text-xs font-semibold text-blue-700 hover:underline dark:text-blue-400">View all</a>
+      </div>
+      <ul class="space-y-2.5">
+        {
+          results.slice(0, 4).map((item) => (
+            <li>
+              <a href={`/results/${item.id}/`} class="block rounded-lg p-2 transition-colors hover:bg-slate-50 dark:hover:bg-slate-800/70">
+                <div class="flex items-start justify-between gap-2">
+                  <span class="text-sm font-semibold text-slate-800 hover:text-blue-700 dark:text-slate-100">{item.data.title}</span>
+                  {item.data.isDemo && <DemoBadge compact />}
+                </div>
+                <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">{item.data.organization}</p>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+
+    <!-- Answer Keys -->
+    <div class="reveal-item rounded-2xl border border-slate-200 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-slate-900">
+      <div class="mb-4 flex items-center justify-between border-b border-slate-100 pb-3 dark:border-slate-800">
+        <div class="flex items-center gap-2">
+          <KeyRound class="h-5 w-5 text-amber-600 dark:text-amber-400" />
+          <h2 class="text-base font-bold text-[#0F2342] dark:text-white">Answer Keys</h2>
+        </div>
+        <a href="/answer-keys/" class="text-xs font-semibold text-blue-700 hover:underline dark:text-blue-400">View all</a>
+      </div>
+      <ul class="space-y-2.5">
+        {
+          answerKeys.slice(0, 4).map((item) => (
+            <li>
+              <a href={`/answer-keys/${item.id}/`} class="block rounded-lg p-2 transition-colors hover:bg-slate-50 dark:hover:bg-slate-800/70">
+                <div class="flex items-start justify-between gap-2">
+                  <span class="text-sm font-semibold text-slate-800 hover:text-blue-700 dark:text-slate-100">{item.data.title}</span>
+                  {item.data.isDemo && <DemoBadge compact />}
+                </div>
+                <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">{item.data.organization}</p>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </div>
+
+  <!-- Row 3: Admissions, Scholarships, Syllabus & Guidance -->
+  <div class="grid grid-cols-1 gap-6 lg:grid-cols-3">
+    <!-- Admission Updates -->
+    <div class="reveal-item rounded-2xl border border-slate-200 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-slate-900">
+      <div class="mb-4 flex items-center justify-between border-b border-slate-100 pb-3 dark:border-slate-800">
+        <div class="flex items-center gap-2">
+          <GraduationCap class="h-5 w-5 text-blue-700 dark:text-blue-400" />
+          <h2 class="text-base font-bold text-[#0F2342] dark:text-white">Admission Updates</h2>
+        </div>
+        <a href="/admissions/" class="text-xs font-semibold text-blue-700 hover:underline dark:text-blue-400">View all</a>
+      </div>
+      <ul class="space-y-2.5">
+        {
+          admissions.slice(0, 3).map((item) => (
+            <li>
+              <a href={`/admissions/${item.id}/`} class="block rounded-lg p-2 transition-colors hover:bg-slate-50 dark:hover:bg-slate-800/70">
+                <div class="flex items-start justify-between gap-2">
+                  <span class="text-sm font-semibold text-slate-800 dark:text-slate-100">{item.data.title}</span>
+                  {item.data.isDemo && <DemoBadge compact />}
+                </div>
+                <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">{item.data.organization}</p>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+
+    <!-- Scholarships -->
+    <div class="reveal-item rounded-2xl border border-slate-200 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-slate-900">
+      <div class="mb-4 flex items-center justify-between border-b border-slate-100 pb-3 dark:border-slate-800">
+        <div class="flex items-center gap-2">
+          <Coins class="h-5 w-5 text-teal-600 dark:text-teal-400" />
+          <h2 class="text-base font-bold text-[#0F2342] dark:text-white">Scholarships</h2>
+        </div>
+        <a href="/scholarships/" class="text-xs font-semibold text-blue-700 hover:underline dark:text-blue-400">View all</a>
+      </div>
+      <ul class="space-y-2.5">
+        {
+          scholarships.slice(0, 3).map((item) => (
+            <li>
+              <a href={`/scholarships/${item.id}/`} class="block rounded-lg p-2 transition-colors hover:bg-slate-50 dark:hover:bg-slate-800/70">
+                <div class="flex items-start justify-between gap-2">
+                  <span class="text-sm font-semibold text-slate-800 dark:text-slate-100">{item.data.title}</span>
+                  {item.data.isDemo && <DemoBadge compact />}
+                </div>
+                <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">{item.data.amount ?? item.data.organization}</p>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+
+    <!-- Exam Syllabus & Career Guidance -->
+    <div class="reveal-item rounded-2xl border border-slate-200 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-slate-900">
+      <div class="mb-4 flex items-center justify-between border-b border-slate-100 pb-3 dark:border-slate-800">
+        <div class="flex items-center gap-2">
+          <BookOpen class="h-5 w-5 text-indigo-600 dark:text-indigo-400" />
+          <h2 class="text-base font-bold text-[#0F2342] dark:text-white">Syllabus &amp; Guidance</h2>
+        </div>
+        <a href="/syllabus/" class="text-xs font-semibold text-blue-700 hover:underline dark:text-blue-400">View all</a>
+      </div>
+      <ul class="space-y-2.5">
+        {
+          [...syllabusOnly, ...guidanceOnly].slice(0, 3).map((item) => (
+            <li>
+              <a href={`/syllabus/${item.id}/`} class="block rounded-lg p-2 transition-colors hover:bg-slate-50 dark:hover:bg-slate-800/70">
+                <div class="flex items-start justify-between gap-2">
+                  <span class="text-sm font-semibold text-slate-800 dark:text-slate-100">{item.data.title}</span>
+                  {item.data.isDemo && <DemoBadge compact />}
+                </div>
+                <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">{item.data.status}</p>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      <div class="mt-3 flex flex-wrap gap-3 border-t border-slate-100 pt-3 text-xs font-semibold dark:border-slate-800">
+        <a href="/study-materials/" class="text-blue-700 hover:underline dark:text-blue-400">Study Materials</a>
+        <a href="/career-guidance/" class="text-teal-700 hover:underline dark:text-teal-400">Career Guidance</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Popular Competitive Examinations -->
+  <div class="reveal-item rounded-2xl border border-slate-200 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-slate-900">
+    <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-navy-900/10 text-[#0F2342] dark:bg-blue-950 dark:text-blue-300">
+          <Compass class="h-5 w-5" />
+        </div>
+        <div>
+          <h2 class="text-lg font-bold text-[#0F2342] dark:text-white">Popular Competitive Examinations</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Quick access to major state and national recruitment tracks</p>
+        </div>
+      </div>
+      <a href="/career-guidance/" class="inline-flex items-center gap-1 text-xs font-semibold text-blue-700 hover:underline dark:text-blue-400">
+        Preparation Roadmaps <ArrowRight class="h-3.5 w-3.5" />
+      </a>
+    </div>
+
+    <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      {
+        COMPETITIVE_EXAMS.map((exam) => (
+          <a
+            href={exam.href}
+            class="group rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 transition-all hover:border-blue-300 hover:bg-blue-50/60 dark:border-slate-800 dark:bg-slate-800/50 dark:hover:border-blue-700 dark:hover:bg-slate-800"
+          >
+            <div class="text-sm font-bold text-[#0F2342] group-hover:text-blue-700 dark:text-white dark:group-hover:text-blue-400">
+              {exam.name}
+            </div>
+            <div class="mt-1 line-clamp-2 text-xs text-slate-500 dark:text-slate-400">
+              {exam.fullName}
+            </div>
+          </a>
+        ))
+      }
+    </div>
+  </div>
+</section>

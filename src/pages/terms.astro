@@ -1,0 +1,40 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Breadcrumbs from '@/components/common/Breadcrumbs.astro';
+import { SITE_CONFIG } from '@/data/site';
+import { buildBreadcrumbSchema } from '@/utils/seo';
+
+const breadcrumbs = [{ name: 'Terms & Conditions', url: '/terms/' }];
+---
+
+<BaseLayout
+  title={`Terms & Conditions — ${SITE_CONFIG.name}`}
+  description={`Terms and Conditions for using ${SITE_CONFIG.name}.`}
+  schemas={[buildBreadcrumbSchema(breadcrumbs)]}
+>
+  <article class="mx-auto max-w-4xl px-4 py-8 sm:px-6 lg:px-8">
+    <Breadcrumbs items={breadcrumbs} />
+    <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-slate-900 sm:p-8">
+      <h1 class="text-2xl font-extrabold text-[#0F2342] dark:text-white sm:text-3xl">
+        Terms &amp; Conditions
+      </h1>
+      <div class="article-prose mt-5">
+        <p>
+          By accessing {SITE_CONFIG.name}, you agree to use the information provided for personal,
+          non-commercial educational and career reference purposes.
+        </p>
+        <h2>No Recruitment Guarantee</h2>
+        <p>
+          {SITE_CONFIG.name} is an informational aggregator and does not conduct recruitment,
+          guarantee interviews, or charge any placement fee.
+        </p>
+        <h2>Intellectual Property</h2>
+        <p>
+          Original editorial summaries, site design, and code are the property of {SITE_CONFIG.name}.
+          Official government notices and PDFs remain the property of their respective issuing
+          departments.
+        </p>
+      </div>
+    </div>
+  </article>
+</BaseLayout>

@@ -1,0 +1,129 @@
+---
+import { SITE_CONFIG } from '@/data/site';
+import { FOOTER_CATEGORIES, FOOTER_RESOURCES, FOOTER_LEGAL } from '@/data/navigation';
+import { ShieldAlert, ExternalLink } from '@lucide/astro';
+
+const currentYear = new Date().getFullYear();
+---
+
+<footer class="mt-16 border-t border-slate-200 bg-[#0F2342] text-slate-300 dark:border-slate-800 dark:bg-slate-950">
+  <div class="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+    <!-- Independent Portal Notice -->
+    <div class="mb-10 rounded-xl border border-blue-800/60 bg-blue-950/50 p-4 text-sm text-slate-200">
+      <div class="flex items-start gap-3">
+        <ShieldAlert class="mt-0.5 h-5 w-5 shrink-0 text-teal-400" />
+        <p class="leading-relaxed">
+          <strong class="font-semibold text-white">Independent Information Portal:</strong>{' '}
+          {SITE_CONFIG.disclaimer}
+        </p>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-4">
+      <!-- Brand Column -->
+      <div class="space-y-4">
+        <a href="/" class="inline-flex items-center gap-2.5">
+          <span class="flex h-9 w-9 items-center justify-center rounded-lg bg-blue-600 text-white">
+            <svg class="h-5 w-5" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+              <path d="M18 46L32 16L46 46H38.5L32 31.5L25.5 46H18Z" fill="currentColor" />
+              <circle cx="32" cy="42" r="4.5" fill="#14B8A6" />
+            </svg>
+          </span>
+          <span class="text-lg font-bold text-white">{SITE_CONFIG.name}</span>
+        </a>
+        <p class="text-sm leading-relaxed text-slate-300">
+          {SITE_CONFIG.description}
+        </p>
+        <div class="flex flex-wrap gap-2 pt-1">
+          <a
+            href={SITE_CONFIG.social.telegram}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center gap-1 rounded-md border border-slate-700 bg-slate-900/60 px-2.5 py-1 text-xs font-medium text-slate-200 transition-colors hover:border-teal-500 hover:text-white"
+          >
+            Telegram <ExternalLink class="h-3 w-3" />
+          </a>
+          <a
+            href={SITE_CONFIG.social.whatsapp}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center gap-1 rounded-md border border-slate-700 bg-slate-900/60 px-2.5 py-1 text-xs font-medium text-slate-200 transition-colors hover:border-teal-500 hover:text-white"
+          >
+            WhatsApp <ExternalLink class="h-3 w-3" />
+          </a>
+          <a
+            href={SITE_CONFIG.social.x}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center gap-1 rounded-md border border-slate-700 bg-slate-900/60 px-2.5 py-1 text-xs font-medium text-slate-200 transition-colors hover:border-teal-500 hover:text-white"
+          >
+            X / Twitter <ExternalLink class="h-3 w-3" />
+          </a>
+        </div>
+      </div>
+
+      <!-- Categories -->
+      <div>
+        <h3 class="mb-3 text-sm font-semibold uppercase tracking-wider text-white">
+          Recruitment Categories
+        </h3>
+        <ul class="space-y-2 text-sm">
+          {
+            FOOTER_CATEGORIES.map((item) => (
+              <li>
+                <a href={item.href} class="text-slate-300 transition-colors hover:text-teal-300">
+                  {item.label}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+
+      <!-- Resources -->
+      <div>
+        <h3 class="mb-3 text-sm font-semibold uppercase tracking-wider text-white">
+          Student &amp; Career Tools
+        </h3>
+        <ul class="space-y-2 text-sm">
+          {
+            FOOTER_RESOURCES.map((item) => (
+              <li>
+                <a href={item.href} class="text-slate-300 transition-colors hover:text-teal-300">
+                  {item.label}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+
+      <!-- Legal & Info -->
+      <div>
+        <h3 class="mb-3 text-sm font-semibold uppercase tracking-wider text-white">
+          Information &amp; Policies
+        </h3>
+        <ul class="space-y-2 text-sm">
+          {
+            FOOTER_LEGAL.map((item) => (
+              <li>
+                <a href={item.href} class="text-slate-300 transition-colors hover:text-teal-300">
+                  {item.label}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+
+    <div class="mt-10 flex flex-col items-center justify-between gap-4 border-t border-slate-800 pt-6 text-xs text-slate-400 sm:flex-row">
+      <p>
+        &copy; {currentYear} {SITE_CONFIG.name}. All rights reserved. Not an official government portal.
+      </p>
+      <p>
+        Built for speed, clarity &amp; accessibility across Assam &amp; Northeast India.
+      </p>
+    </div>
+  </div>
+</footer>

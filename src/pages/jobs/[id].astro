@@ -1,0 +1,522 @@
+---
+import { render } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Breadcrumbs from '@/components/common/Breadcrumbs.astro';
+import DemoBadge from '@/components/common/DemoBadge.astro';
+import JobCard from '@/components/cards/JobCard.astro';
+import { getPublishedJobs, getCategoryLabel } from '@/utils/content';
+import { computeRecruitmentStatus, formatDate, daysRemaining } from '@/utils/dates';
+import { buildArticleSchema, buildBreadcrumbSchema, buildCanonicalUrl } from '@/utils/seo';
+import {
+  Calendar,
+  Clock,
+  Building2,
+  MapPin,
+  Users,
+  GraduationCap,
+  Banknote,
+  ExternalLink,
+  FileText,
+  ShieldCheck,
+  AlertTriangle,
+  CheckCircle2,
+  HelpCircle,
+} from '@lucide/astro';
+
+export async function getStaticPaths() {
+  const jobs = await getPublishedJobs();
+  return jobs.map((job) => ({
+    params: { id: job.id },
+    props: { job, allJobs: jobs },
+  }));
+}
+
+const { job, allJobs } = Astro.props;
+const { data } = job;
+const { Content } = await render(job);
+
+const statusInfo = computeRecruitmentStatus({
+  manualStatus: data.status,
+  applicationStart: data.applicationStart,
+  applicationEnd: data.applicationEnd,
+});
+
+const remaining = daysRemaining(data.applicationEnd);
+const categoryLabel = getCategoryLabel(data.category);
+const categoryHref = `/${data.category}/`;
+
+const relatedJobs = allJobs
+  .filter((j) => j.id !== job.id && (j.data.category === data.category || j.data.featured))
+  .slice(0, 3);
+
+const breadcrumbs = [
+  { name: 'Jobs', url: '/jobs/' },
+  { name: categoryLabel, url: categoryHref },
+  { name: data.title, url: `/jobs/${job.id}/` },
+];
+
+const canonicalUrl = buildCanonicalUrl(`/jobs/${job.id}/`);
+const schemas = [
+  buildBreadcrumbSchema(breadcrumbs),
+  buildArticleSchema({
+    title: data.title,
+    description: data.description,
+    url: canonicalUrl,
+    publishedAt: data.publishedAt,
+    updatedAt: data.updatedAt,
+    section: categoryLabel,
+  }),
+];
+---
+
+<BaseLayout
+  title={data.title}
+  description={data.description}
+  ogType="article"
+  schemas={schemas}
+  noindex={data.isDemo}
+>
+  <article class="mx-auto max-w-5xl px-4 py-8 sm:px-6 lg:px-8" data-pagefind-body>
+    <Breadcrumbs items={breadcrumbs} />
+
+    {
+      data.isDemo && (
+        <div
+          class="mb-6 rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900 dark:border-amber-800 dark:bg-amber-950/60 dark:text-amber-200"
+          role="note"
+        >
+          <div class="flex items-start gap-3">
+            <AlertTriangle class="mt-0.5 h-5 w-5 shrink-0 text-amber-600 dark:text-amber-400" />
+            <div>
+              <strong class="font-bold">DEMO ENTRY — NOT A LIVE RECRUITMENT:</strong> This page is
+              a demonstration template created to showcase the portal structure. Do not treat dates,
+              vacancies, or placeholder links here as an official government notification.
+            </div>
+          </div>
+        </div>
+      )
+    }
+
+    <!-- Article Header -->
+    <header class="mb-8 rounded-2xl border border-slate-200 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-slate-900 sm:p-8">
+      <div class="mb-4 flex flex-wrap items-center gap-2">
+        <a
+          href={categoryHref}
+          class="rounded-md bg-blue-50 px-2.5 py-1 text-xs font-semibold text-blue-700 hover:bg-blue-100 dark:bg-blue-950 dark:text-blue-300"
+        >
+          {categoryLabel}
+        </a>
+        <span class:list={['inline-flex items-center rounded-full border px-3 py-0.5 text-xs font-semibold', statusInfo.classes]}>
+          {statusInfo.label}
+        </span>
+        {data.isDemo && <DemoBadge />}
+      </div>
+
+      <h1 class="text-2xl font-extrabold leading-tight tracking-tight text-[#0F2342] dark:text-white sm:text-3xl lg:text-4xl">
+        {data.title}
+      </h1>
+
+      <div class="mt-4 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-slate-600 dark:text-slate-300">
+        <span class="inline-flex items-center gap-1.5 font-medium text-blue-700 dark:text-blue-400">
+          <Building2 class="h-4 w-4" />
+          {data.organization}
+        </span>
+        <span class="inline-flex items-center gap-1.5">
+          <Calendar class="h-4 w-4 text-slate-400" />
+          Published: <strong class="text-slate-900 dark:text-slate-100">{formatDate(data.publishedAt)}</strong>
+        </span>
+        {
+          data.updatedAt && (
+            <span class="inline-flex items-center gap-1.5">
+              <Clock class="h-4 w-4 text-slate-400" />
+              Last Updated: <strong class="text-slate-900 dark:text-slate-100">{formatDate(data.updatedAt)}</strong>
+            </span>
+          )
+        }
+      </div>
+
+      <!-- Prominent Application Deadline Banner -->
+      <div
+        class:list={[
+          'mt-6 flex flex-wrap items-center justify-between gap-4 rounded-xl border p-4',
+          statusInfo.key === 'closing-soon'
+            ? 'border-amber-300 bg-amber-50/80 dark:border-amber-800 dark:bg-amber-950/40'
+            : statusInfo.key === 'closed'
+              ? 'border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-800/60'
+              : 'border-teal-200 bg-teal-50/70 dark:border-teal-800 dark:bg-teal-950/40',
+        ]}
+      >
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+            Application Deadline
+          </p>
+          <p class="text-lg font-extrabold text-[#0F2342] dark:text-white">
+            {formatDate(data.applicationEnd)}
+            {
+              remaining !== null && remaining >= 0 && statusInfo.key !== 'closed' && (
+                <span class="ml-2 text-sm font-semibold text-teal-700 dark:text-teal-300">
+                  ({remaining === 0 ? 'Closes Today' : `${remaining} day${remaining === 1 ? '' : 's'} left`})
+                </span>
+              )
+            }
+          </p>
+        </div>
+
+        <div class="flex flex-wrap gap-2.5">
+          {
+            data.officialNotification && (
+              <a
+                href={data.officialNotification}
+                target="_blank"
+                rel="noopener noreferrer nofollow"
+                class="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-800 transition-colors hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+              >
+                <FileText class="h-4 w-4 text-blue-600 dark:text-blue-400" />
+                Official Notification
+              </a>
+            )
+          }
+          <a
+            href={data.applyUrl ?? data.officialWebsite}
+            target="_blank"
+            rel="noopener noreferrer nofollow"
+            class="inline-flex items-center gap-1.5 rounded-xl bg-[#0F2342] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-blue-700 dark:bg-blue-600 dark:hover:bg-blue-500"
+          >
+            Official Portal <ExternalLink class="h-4 w-4" />
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content Grid -->
+    <div class="space-y-8">
+      <!-- 5. Quick Information Table -->
+      <section class="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-slate-900">
+        <h2 class="mb-4 text-xl font-bold text-[#0F2342] dark:text-white">Quick Information</h2>
+        <div class="overflow-x-auto">
+          <table class="w-full border-collapse text-left text-sm">
+            <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
+              <tr>
+                <th class="w-1/3 py-3 pr-4 font-semibold text-slate-600 dark:text-slate-400">Organization</th>
+                <td class="py-3 font-medium text-slate-900 dark:text-slate-100">{data.organization}</td>
+              </tr>
+              <tr>
+                <th class="py-3 pr-4 font-semibold text-slate-600 dark:text-slate-400">Total Vacancies</th>
+                <td class="py-3 font-semibold text-teal-700 dark:text-teal-300">
+                  <span class="inline-flex items-center gap-1.5"><Users class="h-4 w-4" /> {data.vacancies}</span>
+                </td>
+              </tr>
+              <tr>
+                <th class="py-3 pr-4 font-semibold text-slate-600 dark:text-slate-400">Job Location</th>
+                <td class="py-3 text-slate-900 dark:text-slate-100">
+                  <span class="inline-flex items-center gap-1.5"><MapPin class="h-4 w-4 text-slate-400" /> {data.location}</span>
+                </td>
+              </tr>
+              <tr>
+                <th class="py-3 pr-4 font-semibold text-slate-600 dark:text-slate-400">Educational Qualification</th>
+                <td class="py-3 text-slate-900 dark:text-slate-100">
+                  <span class="inline-flex items-center gap-1.5"><GraduationCap class="h-4 w-4 text-slate-400" /> {data.qualification.join(', ')}</span>
+                </td>
+              </tr>
+              {
+                data.salary && (
+                  <tr>
+                    <th class="py-3 pr-4 font-semibold text-slate-600 dark:text-slate-400">Salary / Pay Scale</th>
+                    <td class="py-3 font-medium text-slate-900 dark:text-slate-100">
+                      <span class="inline-flex items-center gap-1.5"><Banknote class="h-4 w-4 text-emerald-600" /> {data.salary}</span>
+                    </td>
+                  </tr>
+                )
+              }
+              <tr>
+                <th class="py-3 pr-4 font-semibold text-slate-600 dark:text-slate-400">Application Mode</th>
+                <td class="py-3 text-slate-900 dark:text-slate-100">Online / Official Portal</td>
+              </tr>
+              <tr>
+                <th class="py-3 pr-4 font-semibold text-slate-600 dark:text-slate-400">Current Status</th>
+                <td class="py-3 font-semibold text-slate-900 dark:text-slate-100">{statusInfo.label}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 7. Important Dates -->
+      {
+        (data.importantDates?.length || data.applicationStart || data.applicationEnd) && (
+          <section class="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-slate-900">
+            <h2 class="mb-4 text-xl font-bold text-[#0F2342] dark:text-white">Important Dates</h2>
+            <div class="overflow-x-auto">
+              <table class="w-full border-collapse text-left text-sm">
+                <thead>
+                  <tr class="border-b border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-slate-800/60">
+                    <th class="px-4 py-2.5 font-semibold text-slate-700 dark:text-slate-200">Event</th>
+                    <th class="px-4 py-2.5 font-semibold text-slate-700 dark:text-slate-200">Date</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
+                  {data.importantDates ? (
+                    data.importantDates.map((d) => (
+                      <tr>
+                        <td class="px-4 py-2.5 text-slate-700 dark:text-slate-300">{d.label}</td>
+                        <td class="px-4 py-2.5 font-semibold text-slate-900 dark:text-white">{d.date}</td>
+                      </tr>
+                    ))
+                  ) : (
+                    <>
+                      <tr>
+                        <td class="px-4 py-2.5 text-slate-700 dark:text-slate-300">Application Start Date</td>
+                        <td class="px-4 py-2.5 font-semibold text-slate-900 dark:text-white">{formatDate(data.applicationStart)}</td>
+                      </tr>
+                      <tr>
+                        <td class="px-4 py-2.5 text-slate-700 dark:text-slate-300">Last Date to Apply</td>
+                        <td class="px-4 py-2.5 font-semibold text-slate-900 dark:text-white">{formatDate(data.applicationEnd)}</td>
+                      </tr>
+                    </>
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </section>
+        )
+      }
+
+      <!-- 8 & 9. Vacancy Details & Category-wise Breakdown -->
+      {
+        data.vacancyBreakdown && data.vacancyBreakdown.length > 0 && (
+          <section class="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-slate-900">
+            <h2 class="mb-4 text-xl font-bold text-[#0F2342] dark:text-white">
+              Vacancy Details &amp; Category-wise Breakdown
+            </h2>
+            <div class="overflow-x-auto">
+              <table class="w-full border-collapse text-left text-sm">
+                <thead>
+                  <tr class="border-b border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-slate-800/60">
+                    <th class="px-4 py-2.5 font-semibold">Post Name</th>
+                    <th class="px-4 py-2.5 font-semibold">Vacancies</th>
+                    <th class="px-4 py-2.5 font-semibold">Category Distribution</th>
+                    <th class="px-4 py-2.5 font-semibold">Qualification &amp; Pay</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
+                  {data.vacancyBreakdown.map((row) => (
+                    <tr>
+                      <td class="px-4 py-3 font-semibold text-slate-900 dark:text-white">{row.postName}</td>
+                      <td class="px-4 py-3 font-bold text-teal-700 dark:text-teal-300">{row.vacancies}</td>
+                      <td class="px-4 py-3 text-slate-600 dark:text-slate-300">
+                        {row.categoryBreakdown ?? 'As per official notification'}
+                      </td>
+                      <td class="px-4 py-3 text-slate-600 dark:text-slate-300">
+                        <div>{row.qualification ?? data.qualification.join(', ')}</div>
+                        {row.payScale && <div class="mt-0.5 text-xs font-medium text-slate-500">{row.payScale}</div>}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </section>
+        )
+      }
+
+      <!-- 10-15. Eligibility, Age, Fee, Salary, Selection Procedure -->
+      <section class="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-slate-900">
+        <h2 class="mb-4 text-xl font-bold text-[#0F2342] dark:text-white">
+          Eligibility, Age Limit, Fee &amp; Selection Procedure
+        </h2>
+        <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+          <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-4 dark:border-slate-800 dark:bg-slate-800/50">
+            <h3 class="text-sm font-bold text-[#0F2342] dark:text-white">Educational Qualifications</h3>
+            <p class="mt-1 text-sm text-slate-600 dark:text-slate-300">
+              {data.qualification.join(', ')}. Refer to the official notification PDF for post-specific subject or trade requirements.
+            </p>
+          </div>
+
+          <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-4 dark:border-slate-800 dark:bg-slate-800/50">
+            <h3 class="text-sm font-bold text-[#0F2342] dark:text-white">Age Limit &amp; Relaxation</h3>
+            <p class="mt-1 text-sm text-slate-600 dark:text-slate-300">
+              {data.ageLimit ?? 'As per official recruitment rules.'}
+            </p>
+            {data.ageRelaxation && (
+              <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">{data.ageRelaxation}</p>
+            )}
+          </div>
+
+          <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-4 dark:border-slate-800 dark:bg-slate-800/50">
+            <h3 class="text-sm font-bold text-[#0F2342] dark:text-white">Application Fee</h3>
+            <p class="mt-1 text-sm text-slate-600 dark:text-slate-300">
+              {data.applicationFee ?? 'Refer to official notification.'}
+            </p>
+          </div>
+
+          <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-4 dark:border-slate-800 dark:bg-slate-800/50">
+            <h3 class="text-sm font-bold text-[#0F2342] dark:text-white">Salary &amp; Pay Scale</h3>
+            <p class="mt-1 text-sm text-slate-600 dark:text-slate-300">
+              {data.salary ?? 'As per department pay matrix / official notification.'}
+            </p>
+          </div>
+        </div>
+
+        {
+          data.selectionProcess && data.selectionProcess.length > 0 && (
+            <div class="mt-5">
+              <h3 class="mb-2 text-sm font-bold text-[#0F2342] dark:text-white">Selection Procedure</h3>
+              <ol class="list-decimal space-y-1.5 pl-5 text-sm text-slate-700 dark:text-slate-300">
+                {data.selectionProcess.map((step) => (
+                  <li>{step}</li>
+                ))}
+              </ol>
+            </div>
+          )
+        }
+      </section>
+
+      <!-- 16. Required Documents -->
+      {
+        data.requiredDocuments && data.requiredDocuments.length > 0 && (
+          <section class="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-slate-900">
+            <h2 class="mb-4 text-xl font-bold text-[#0F2342] dark:text-white">Required Documents</h2>
+            <ul class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+              {data.requiredDocuments.map((doc) => (
+                <li class="flex items-start gap-2 text-sm text-slate-700 dark:text-slate-300">
+                  <CheckCircle2 class="mt-0.5 h-4 w-4 shrink-0 text-teal-600 dark:text-teal-400" />
+                  <span>{doc}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )
+      }
+
+      <!-- 6, 17, 21. Markdown Article Content (Overview, How to Apply, Instructions) -->
+      <section class="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-slate-900 sm:p-8">
+        <div class="article-prose">
+          <Content />
+        </div>
+      </section>
+
+      <!-- 18, 19, 20. Important Links -->
+      <section class="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-slate-900">
+        <h2 class="mb-4 text-xl font-bold text-[#0F2342] dark:text-white">Important Links</h2>
+        <div class="overflow-x-auto">
+          <table class="w-full border-collapse text-left text-sm">
+            <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
+              <tr>
+                <th class="py-3 pr-4 font-semibold text-slate-700 dark:text-slate-200">
+                  Official Application Portal
+                </th>
+                <td class="py-3 text-right">
+                  <a
+                    href={data.applyUrl ?? data.officialWebsite}
+                    target="_blank"
+                    rel="noopener noreferrer nofollow"
+                    class="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-blue-700"
+                  >
+                    Apply / Visit Portal <ExternalLink class="h-3.5 w-3.5" />
+                  </a>
+                </td>
+              </tr>
+              {
+                data.officialNotification && (
+                  <tr>
+                    <th class="py-3 pr-4 font-semibold text-slate-700 dark:text-slate-200">
+                      Official Notification PDF
+                    </th>
+                    <td class="py-3 text-right">
+                      <a
+                        href={data.officialNotification}
+                        target="_blank"
+                        rel="noopener noreferrer nofollow"
+                        class="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-slate-50 px-3.5 py-1.5 text-xs font-semibold text-slate-800 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                      >
+                        View PDF <ExternalLink class="h-3.5 w-3.5" />
+                      </a>
+                    </td>
+                  </tr>
+                )
+              }
+              <tr>
+                <th class="py-3 pr-4 font-semibold text-slate-700 dark:text-slate-200">
+                  Official Organization Website
+                </th>
+                <td class="py-3 text-right">
+                  <a
+                    href={data.officialWebsite}
+                    target="_blank"
+                    rel="noopener noreferrer nofollow"
+                    class="inline-flex items-center gap-1 text-xs font-semibold text-blue-700 hover:underline dark:text-blue-400"
+                  >
+                    {data.officialWebsite} <ExternalLink class="h-3.5 w-3.5" />
+                  </a>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Source Verification Section -->
+      <section class="rounded-2xl border border-slate-200 bg-slate-50 p-5 dark:border-slate-800 dark:bg-slate-900/70">
+        <div class="flex items-start gap-3">
+          <ShieldCheck class="mt-0.5 h-5 w-5 shrink-0 text-teal-600 dark:text-teal-400" />
+          <div class="text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+            <h2 class="text-sm font-bold text-[#0F2342] dark:text-white">Source Verification &amp; Editorial Note</h2>
+            <p class="mt-1">
+              <strong>Verification Status:</strong>{' '}
+              {
+                data.isDemo
+                  ? 'Demonstration Record (Placeholder sources for testing)'
+                  : data.verified
+                    ? 'Verified against official public notification'
+                    : 'Pending independent verification — please confirm directly on the official portal'
+              }
+            </p>
+            <p class="mt-1">
+              Always cross-check dates, fees, and eligibility with the official PDF hosted on the
+              organization's official domain before applying.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 22. Frequently Asked Questions (Accordion) -->
+      {
+        data.faqs && data.faqs.length > 0 && (
+          <section class="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-slate-900">
+            <div class="mb-4 flex items-center gap-2">
+              <HelpCircle class="h-5 w-5 text-blue-700 dark:text-blue-400" />
+              <h2 class="text-xl font-bold text-[#0F2342] dark:text-white">Frequently Asked Questions</h2>
+            </div>
+            <div class="divide-y divide-slate-200 dark:divide-slate-800">
+              {data.faqs.map((faq) => (
+                <details class="group py-3">
+                  <summary class="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-semibold text-slate-900 dark:text-white">
+                    <span>{faq.question}</span>
+                    <span class="text-slate-400 transition-transform group-open:rotate-180">▾</span>
+                  </summary>
+                  <p class="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+                    {faq.answer}
+                  </p>
+                </details>
+              ))}
+            </div>
+          </section>
+        )
+      }
+
+      <!-- 23. Related Recruitment Notifications -->
+      {
+        relatedJobs.length > 0 && (
+          <section class="pt-4">
+            <h2 class="mb-4 text-xl font-bold text-[#0F2342] dark:text-white">
+              Related Recruitment Notifications
+            </h2>
+            <div class="grid grid-cols-1 gap-5 md:grid-cols-3">
+              {relatedJobs.map((rj) => <JobCard job={rj} />)}
+            </div>
+          </section>
+        )
+      }
+    </div>
+  </article>
+</BaseLayout>

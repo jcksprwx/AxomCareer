@@ -1,0 +1,16 @@
+---
+import JobsDirectoryPage from '@/components/jobs/JobsDirectoryPage.astro';
+import { getPublishedJobs } from '@/utils/content';
+
+const allJobs = await getPublishedJobs();
+const jobs = allJobs.filter((j) => j.data.category === 'central-government-jobs');
+---
+
+<JobsDirectoryPage
+  title="Central Government Jobs"
+  description="Latest Central Government recruitment notifications including SSC, UPSC, RRB Railways, IBPS Banking, and Defence vacancies for Assam & NER candidates."
+  intro="Track national and regional recruitment notifications from SSC, UPSC, Railway Recruitment Boards (RRB), IBPS, and Central Public Sector Undertakings."
+  jobs={jobs}
+  currentPath="/central-government-jobs/"
+  showCategoryFilter={false}
+/>

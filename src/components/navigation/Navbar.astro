@@ -1,0 +1,246 @@
+---
+import { PRIMARY_NAV, MORE_NAV } from '@/data/navigation';
+import { SITE_CONFIG } from '@/data/site';
+import { Search, Sun, Moon, ChevronDown, Menu, X } from '@lucide/astro';
+
+const currentPath = Astro.url.pathname;
+
+function isActive(href: string): boolean {
+  if (href === '/') return currentPath === '/';
+  return currentPath.startsWith(href);
+}
+---
+
+<header
+  id="site-header"
+  class="sticky top-0 z-50 w-full border-b border-slate-200/80 bg-white/95 backdrop-blur-sm transition-shadow duration-200 dark:border-slate-800 dark:bg-slate-950/95"
+>
+  <div class="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+    <!-- Brand -->
+    <a
+      href="/"
+      class="flex shrink-0 items-center gap-2.5 rounded-lg py-1 pr-2 focus-visible:outline-2"
+      aria-label={`${SITE_CONFIG.name} Home`}
+    >
+      <span class="flex h-9 w-9 items-center justify-center rounded-lg bg-[#0F2342] text-white shadow-xs dark:bg-blue-600">
+        <svg class="h-5 w-5" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+          <path d="M18 46L32 16L46 46H38.5L32 31.5L25.5 46H18Z" fill="currentColor" />
+          <circle cx="32" cy="42" r="4.5" fill="#14B8A6" />
+        </svg>
+      </span>
+      <div class="flex flex-col leading-tight">
+        <span class="text-base font-bold tracking-tight text-[#0F2342] dark:text-white sm:text-lg">
+          {SITE_CONFIG.name}
+        </span>
+        <span class="hidden text-[11px] font-medium text-slate-500 dark:text-slate-400 sm:block">
+          Assam &amp; NE Career Portal
+        </span>
+      </div>
+    </a>
+
+    <!-- Desktop Navigation -->
+    <nav class="hidden items-center gap-0.5 xl:flex" aria-label="Main Navigation">
+      {
+        PRIMARY_NAV.map((item) => (
+          <a
+            href={item.href}
+            class:list={[
+              'rounded-lg px-2.5 py-2 text-sm font-medium whitespace-nowrap transition-colors',
+              isActive(item.href)
+                ? 'bg-blue-50 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300'
+                : 'text-slate-700 hover:bg-slate-100 hover:text-[#0F2342] dark:text-slate-300 dark:hover:bg-slate-800/80 dark:hover:text-white',
+            ]}
+            aria-current={isActive(item.href) ? 'page' : undefined}
+          >
+            {item.label}
+          </a>
+        ))
+      }
+
+      <!-- More Dropdown -->
+      <div class="relative" id="more-dropdown-container">
+        <button
+          id="more-dropdown-btn"
+          type="button"
+          class="inline-flex items-center gap-1 rounded-lg px-2.5 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100 hover:text-[#0F2342] dark:text-slate-300 dark:hover:bg-slate-800/80 dark:hover:text-white"
+          aria-expanded="false"
+          aria-haspopup="true"
+        >
+          <span>More</span>
+          <ChevronDown class="h-4 w-4 transition-transform duration-200" id="more-dropdown-icon" />
+        </button>
+
+        <div
+          id="more-dropdown-menu"
+          class="invisible absolute right-0 mt-2 w-56 origin-top-right scale-95 rounded-xl border border-slate-200 bg-white p-1.5 opacity-0 shadow-lg transition-all duration-150 dark:border-slate-800 dark:bg-slate-900"
+          role="menu"
+          aria-labelledby="more-dropdown-btn"
+        >
+          {
+            MORE_NAV.map((item) => (
+              <a
+                href={item.href}
+                role="menuitem"
+                class:list={[
+                  'block rounded-lg px-3 py-2 text-sm font-medium transition-colors',
+                  isActive(item.href)
+                    ? 'bg-blue-50 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300'
+                    : 'text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800',
+                ]}
+              >
+                {item.label}
+              </a>
+            ))
+          }
+        </div>
+      </div>
+    </nav>
+
+    <!-- Actions: Search, Theme Toggle, Mobile Menu -->
+    <div class="flex items-center gap-2">
+      <a
+        href="/search/"
+        class="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-sm font-medium text-slate-600 transition-colors hover:border-blue-300 hover:bg-white hover:text-blue-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-blue-600 dark:hover:text-blue-400"
+        aria-label="Search notifications and jobs"
+      >
+        <Search class="h-4 w-4" />
+        <span class="hidden sm:inline">Search</span>
+      </a>
+
+      <button
+        id="theme-toggle"
+        type="button"
+        class="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-700 transition-colors hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800"
+        aria-label="Toggle dark or light theme"
+      >
+        <Sun class="hidden h-4 w-4 dark:block" />
+        <Moon class="block h-4 w-4 dark:hidden" />
+      </button>
+
+      <button
+        id="mobile-menu-btn"
+        type="button"
+        class="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-700 transition-colors hover:bg-slate-100 xl:hidden dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800"
+        aria-label="Open navigation menu"
+        aria-expanded="false"
+        aria-controls="mobile-nav-drawer"
+      >
+        <Menu class="h-5 w-5" id="mobile-menu-open-icon" />
+        <X class="hidden h-5 w-5" id="mobile-menu-close-icon" />
+      </button>
+    </div>
+  </div>
+
+  <!-- Mobile Navigation Drawer -->
+  <div
+    id="mobile-nav-drawer"
+    class="hidden border-t border-slate-200 bg-white px-4 pb-5 pt-3 xl:hidden dark:border-slate-800 dark:bg-slate-950"
+    aria-label="Mobile Navigation"
+  >
+    <div class="grid grid-cols-2 gap-1.5 sm:grid-cols-3">
+      {
+        [...PRIMARY_NAV, ...MORE_NAV].map((item) => (
+          <a
+            href={item.href}
+            class:list={[
+              'rounded-lg px-3 py-2.5 text-sm font-medium transition-colors',
+              isActive(item.href)
+                ? 'bg-blue-50 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300'
+                : 'text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800',
+            ]}
+          >
+            {item.label}
+          </a>
+        ))
+      }
+    </div>
+  </div>
+</header>
+
+<script is:inline>
+  (function () {
+    const header = document.getElementById('site-header');
+    const themeToggle = document.getElementById('theme-toggle');
+    const mobileBtn = document.getElementById('mobile-menu-btn');
+    const mobileDrawer = document.getElementById('mobile-nav-drawer');
+    const openIcon = document.getElementById('mobile-menu-open-icon');
+    const closeIcon = document.getElementById('mobile-menu-close-icon');
+
+    const moreBtn = document.getElementById('more-dropdown-btn');
+    const moreMenu = document.getElementById('more-dropdown-menu');
+    const moreIcon = document.getElementById('more-dropdown-icon');
+
+    // Sticky scroll shadow
+    window.addEventListener(
+      'scroll',
+      () => {
+        if (!header) return;
+        if (window.scrollY > 8) {
+          header.classList.add('shadow-sm');
+        } else {
+          header.classList.remove('shadow-sm');
+        }
+      },
+      { passive: true }
+    );
+
+    // Theme toggle
+    if (themeToggle) {
+      themeToggle.addEventListener('click', () => {
+        const isDark = document.documentElement.classList.toggle('dark');
+        try {
+          localStorage.setItem('theme', isDark ? 'dark' : 'light');
+        } catch (e) {}
+      });
+    }
+
+    // Mobile drawer
+    if (mobileBtn && mobileDrawer) {
+      mobileBtn.addEventListener('click', () => {
+        const expanded = mobileBtn.getAttribute('aria-expanded') === 'true';
+        mobileBtn.setAttribute('aria-expanded', String(!expanded));
+        mobileDrawer.classList.toggle('hidden');
+        if (openIcon && closeIcon) {
+          openIcon.classList.toggle('hidden');
+          closeIcon.classList.toggle('hidden');
+        }
+      });
+    }
+
+    // More dropdown
+    function setDropdown(open) {
+      if (!moreBtn || !moreMenu) return;
+      moreBtn.setAttribute('aria-expanded', String(open));
+      if (open) {
+        moreMenu.classList.remove('invisible', 'opacity-0', 'scale-95');
+        moreMenu.classList.add('visible', 'opacity-100', 'scale-100');
+        if (moreIcon) moreIcon.classList.add('rotate-180');
+      } else {
+        moreMenu.classList.add('invisible', 'opacity-0', 'scale-95');
+        moreMenu.classList.remove('visible', 'opacity-100', 'scale-100');
+        if (moreIcon) moreIcon.classList.remove('rotate-180');
+      }
+    }
+
+    if (moreBtn && moreMenu) {
+      moreBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const isOpen = moreBtn.getAttribute('aria-expanded') === 'true';
+        setDropdown(!isOpen);
+      });
+
+      document.addEventListener('click', (e) => {
+        const container = document.getElementById('more-dropdown-container');
+        if (container && !container.contains(e.target)) {
+          setDropdown(false);
+        }
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          setDropdown(false);
+        }
+      });
+    }
+  })();
+</script>

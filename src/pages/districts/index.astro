@@ -1,0 +1,80 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Breadcrumbs from '@/components/common/Breadcrumbs.astro';
+import { ASSAM_DISTRICTS } from '@/data/districts';
+import { getPublishedJobs } from '@/utils/content';
+import { buildBreadcrumbSchema } from '@/utils/seo';
+import { MapPin, ArrowRight } from '@lucide/astro';
+
+const jobs = await getPublishedJobs();
+const zones = Array.from(new Set(ASSAM_DISTRICTS.map((d) => d.zone)));
+const breadcrumbs = [{ name: 'District-wise Jobs', url: '/districts/' }];
+
+function countForDistrict(slug: string, name: string): number {
+  return jobs.filter(
+    (j) =>
+      j.data.districts.includes(slug) ||
+      j.data.location.toLowerCase().includes('all assam') ||
+      j.data.location.toLowerCase().includes('all districts') ||
+      j.data.location.toLowerCase().includes(name.toLowerCase())
+  ).length;
+}
+---
+
+<BaseLayout
+  title="District-wise Jobs in Assam (All 35 Districts)"
+  description="Browse Assam government and private recruitment opportunities across all 35 districts of Assam."
+  schemas={[buildBreadcrumbSchema(breadcrumbs)]}
+>
+  <div class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+    <Breadcrumbs items={breadcrumbs} />
+
+    <header class="mb-8 rounded-2xl border border-slate-200 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-slate-900 sm:p-8">
+      <div class="mb-2 inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-teal-700 dark:text-teal-400">
+        <MapPin class="h-4 w-4" />
+        <span>Regional Employment Directory</span>
+      </div>
+      <h1 class="text-2xl font-extrabold text-[#0F2342] dark:text-white sm:text-3xl">
+        District-wise Jobs in Assam
+      </h1>
+      <p class="mt-2 max-w-3xl text-sm text-slate-600 dark:text-slate-300 sm:text-base">
+        Select any of the 35 districts of Assam below to view district-specific and statewide
+        recruitment notifications.
+      </p>
+    </header>
+
+    <div class="space-y-8">
+      {
+        zones.map((zone) => {
+          const districtList = ASSAM_DISTRICTS.filter((d) => d.zone === zone);
+          return (
+            <section>
+              <h2 class="mb-4 text-lg font-bold text-[#0F2342] dark:text-white">{zone}</h2>
+              <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+                {districtList.map((d) => {
+                  const count = countForDistrict(d.slug, d.name);
+                  return (
+                    <a
+                      href={`/districts/${d.slug}/`}
+                      class="group flex items-center justify-between rounded-xl border border-slate-200 bg-white p-4 transition-all hover:border-teal-400 hover:shadow-xs dark:border-slate-800 dark:bg-slate-900 dark:hover:border-teal-600"
+                    >
+                      <div>
+                        <div class="font-bold text-[#0F2342] group-hover:text-teal-700 dark:text-white dark:group-hover:text-teal-400">
+                          {d.name}
+                        </div>
+                        <div class="text-xs text-slate-500 dark:text-slate-400">
+                          HQ: {d.headquarters} &bull; {count} listing{count === 1 ? '' : 's'}
+                        </div>
+                      </div>
+                      <ArrowRight class="h-4 w-4 text-slate-400 transition-transform group-hover:translate-x-0.5 group-hover:text-teal-600" />
+                    </a>
+                  );
+                })}
+              </div>
+            </section>
+          );
+        })
+      }
+    </div>
+  </div>
+</BaseLayout>

@@ -1,0 +1,24 @@
+---
+import NoticeDirectoryPage from '@/components/jobs/NoticeDirectoryPage.astro';
+import { getPublishedSyllabus } from '@/utils/content';
+
+const entries = (await getPublishedSyllabus()).filter((e) => e.data.sectionType === 'syllabus');
+const items = entries.map((e) => ({
+  title: e.data.title,
+  organization: e.data.organization,
+  publishedAt: e.data.publishedAt,
+  status: e.data.status,
+  href: `/syllabus/${e.id}/`,
+  isDemo: e.data.isDemo,
+  subtitle: e.data.description,
+}));
+---
+
+<NoticeDirectoryPage
+  title="Examination Syllabus & Pattern"
+  description="Updated syllabus and exam pattern guides for APSC CCE, ADRE Grade III & IV, Assam Police, Assam TET, SSC, and RRB exams."
+  intro="Review structured subject-wise syllabi, marking schemes, and official exam patterns for major Assam state and central competitive examinations."
+  items={items}
+  currentPath="/syllabus/"
+  badgeLabel="Exam Syllabus"
+/>

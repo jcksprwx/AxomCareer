@@ -1,0 +1,26 @@
+---
+import NoticeDirectoryPage from '@/components/jobs/NoticeDirectoryPage.astro';
+import { getPublishedSyllabus } from '@/utils/content';
+
+const entries = (await getPublishedSyllabus()).filter(
+  (e) => e.data.sectionType === 'study-material'
+);
+const items = entries.map((e) => ({
+  title: e.data.title,
+  organization: e.data.organization,
+  publishedAt: e.data.publishedAt,
+  status: e.data.status,
+  href: `/syllabus/${e.id}/`,
+  isDemo: e.data.isDemo,
+  subtitle: e.data.description,
+}));
+---
+
+<NoticeDirectoryPage
+  title="Study Materials & Preparation Notes"
+  description="Curated study checklists, Assam GK topics, reasoning, and quantitative aptitude reference guides for competitive exams."
+  intro="Structured study modules covering Assam History, Geography, Polity, General English, and Aptitude for state and central recruitment tests."
+  items={items}
+  currentPath="/study-materials/"
+  badgeLabel="Study Resources"
+/>

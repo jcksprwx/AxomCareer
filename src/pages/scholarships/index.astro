@@ -1,0 +1,24 @@
+---
+import NoticeDirectoryPage from '@/components/jobs/NoticeDirectoryPage.astro';
+import { getPublishedScholarships } from '@/utils/content';
+
+const entries = await getPublishedScholarships();
+const items = entries.map((e) => ({
+  title: e.data.title,
+  organization: e.data.organization,
+  publishedAt: e.data.publishedAt,
+  status: e.data.status,
+  href: `/scholarships/${e.id}/`,
+  isDemo: e.data.isDemo,
+  subtitle: e.data.amount ? `Amount: ${e.data.amount}` : e.data.description,
+}));
+---
+
+<NoticeDirectoryPage
+  title="Scholarships & Financial Aid"
+  description="State and central scholarships for Assam & Northeast India students including Ishan Uday, Pre-Matric, Post-Matric, and NSP schemes."
+  intro="Explore verified scholarship opportunities, eligibility criteria, stipend details, and National Scholarship Portal (NSP) deadlines for students of Assam and NER."
+  items={items}
+  currentPath="/scholarships/"
+  badgeLabel="Student Scholarships"
+/>

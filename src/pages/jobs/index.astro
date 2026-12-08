@@ -1,0 +1,15 @@
+---
+import JobsDirectoryPage from '@/components/jobs/JobsDirectoryPage.astro';
+import { getPublishedJobs } from '@/utils/content';
+
+const jobs = await getPublishedJobs();
+---
+
+<JobsDirectoryPage
+  title="All Latest Jobs & Recruitment Notifications"
+  description="Browse all Assam Government, Central Government, Private Sector, and Northeast India job notifications with qualification filters and official links."
+  intro="Explore all active and recently published recruitment notifications across Assam, Northeast India, and Central Government departments. Filter by category, qualification, or keyword."
+  jobs={jobs}
+  currentPath="/jobs/"
+  showCategoryFilter={true}
+/>

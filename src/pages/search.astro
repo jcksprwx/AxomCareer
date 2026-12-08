@@ -1,0 +1,316 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Breadcrumbs from '@/components/common/Breadcrumbs.astro';
+import {
+  getPublishedJobs,
+  getPublishedAdmitCards,
+  getPublishedResults,
+  getPublishedAnswerKeys,
+  getPublishedAdmissions,
+  getPublishedScholarships,
+  getPublishedSyllabus,
+  getCategoryLabel,
+} from '@/utils/content';
+import { SITE_CONFIG } from '@/data/site';
+import { buildBreadcrumbSchema } from '@/utils/seo';
+import { Search, Sparkles } from '@lucide/astro';
+
+const [jobs, admitCards, results, answerKeys, admissions, scholarships, syllabusList] =
+  await Promise.all([
+    getPublishedJobs(),
+    getPublishedAdmitCards(),
+    getPublishedResults(),
+    getPublishedAnswerKeys(),
+    getPublishedAdmissions(),
+    getPublishedScholarships(),
+    getPublishedSyllabus(),
+  ]);
+
+const fallbackIndex = [
+  ...jobs.map((j) => ({
+    title: j.data.title,
+    url: `/jobs/${j.id}/`,
+    excerpt: `${j.data.organization} • ${j.data.location} • ${j.data.qualification.join(', ')} • ${j.data.vacancies} Vacancies`,
+    category: getCategoryLabel(j.data.category),
+    tags: j.data.tags.join(' '),
+  })),
+  ...admitCards.map((a) => ({
+    title: a.data.title,
+    url: `/admit-cards/${a.id}/`,
+    excerpt: `${a.data.organization} • ${a.data.status}`,
+    category: 'Admit Cards',
+    tags: a.data.tags.join(' '),
+  })),
+  ...results.map((r) => ({
+    title: r.data.title,
+    url: `/results/${r.id}/`,
+    excerpt: `${r.data.organization} • ${r.data.status}`,
+    category: 'Results',
+    tags: r.data.tags.join(' '),
+  })),
+  ...answerKeys.map((k) => ({
+    title: k.data.title,
+    url: `/answer-keys/${k.id}/`,
+    excerpt: `${k.data.organization} • ${k.data.status}`,
+    category: 'Answer Keys',
+    tags: k.data.tags.join(' '),
+  })),
+  ...admissions.map((a) => ({
+    title: a.data.title,
+    url: `/admissions/${a.id}/`,
+    excerpt: `${a.data.organization} • ${a.data.location}`,
+    category: 'Admissions',
+    tags: a.data.tags.join(' '),
+  })),
+  ...scholarships.map((s) => ({
+    title: s.data.title,
+    url: `/scholarships/${s.id}/`,
+    excerpt: `${s.data.organization} • ${s.data.amount ?? s.data.status}`,
+    category: 'Scholarships',
+    tags: s.data.tags.join(' '),
+  })),
+  ...syllabusList.map((s) => ({
+    title: s.data.title,
+    url: `/syllabus/${s.id}/`,
+    excerpt: `${s.data.organization} • ${s.data.status}`,
+    category: 'Syllabus & Guidance',
+    tags: s.data.tags.join(' '),
+  })),
+];
+
+const breadcrumbs = [{ name: 'Search', url: '/search/' }];
+---
+
+<BaseLayout
+  title="Search Jobs, Admit Cards, Results & Scholarships"
+  description="Search across all Assam Government jobs, Central Government recruitment, admit cards, results, districts, qualifications, and scholarships."
+  schemas={[buildBreadcrumbSchema(breadcrumbs)]}
+>
+  <div class="mx-auto max-w-4xl px-4 py-8 sm:px-6 lg:px-8">
+    <Breadcrumbs items={breadcrumbs} />
+
+    <header class="mb-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-slate-900">
+      <h1 class="text-2xl font-extrabold text-[#0F2342] dark:text-white sm:text-3xl">
+        Search {SITE_CONFIG.name}
+      </h1>
+      <p class="mt-1 text-sm text-slate-600 dark:text-slate-300">
+        Search by job title, organization, Assam district, qualification, exam name, or recruitment year.
+      </p>
+
+      <form id="portal-search-form" role="search" class="mt-5 flex items-center gap-2">
+        <div class="relative flex-1">
+          <label for="portal-search-input" class="sr-only">Search portal</label>
+          <Search class="pointer-events-none absolute left-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400" />
+          <input
+            id="portal-search-input"
+            name="q"
+            type="search"
+            autocomplete="off"
+            placeholder="Type e.g. APSC, Assam Police, Graduate, Dibrugarh, Scholarship..."
+            class="w-full rounded-xl border border-slate-300 bg-slate-50 py-3 pl-11 pr-4 text-sm text-slate-900 placeholder-slate-400 focus:border-blue-600 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-white sm:text-base"
+          />
+        </div>
+        <button
+          type="submit"
+          class="rounded-xl bg-[#0F2342] px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-blue-700 dark:bg-blue-600"
+        >
+          Search
+        </button>
+      </form>
+
+      <div class="mt-4 flex flex-wrap items-center gap-2 text-xs">
+        <span class="inline-flex items-center gap-1 text-slate-500 dark:text-slate-400">
+          <Sparkles class="h-3.5 w-3.5 text-teal-600" /> Try:
+        </span>
+        {
+          SITE_CONFIG.popularSearches.map((term) => (
+            <button
+              type="button"
+              data-quick-search={term}
+              class="quick-search-chip rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 font-medium text-slate-700 hover:border-blue-400 hover:text-blue-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
+            >
+              {term}
+            </button>
+          ))
+        }
+      </div>
+    </header>
+
+    <div id="search-status" class="mb-4 text-xs font-medium text-slate-500 dark:text-slate-400"></div>
+
+    <div id="search-results" class="space-y-4"></div>
+
+    <div
+      id="search-empty"
+      class="hidden rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center dark:border-slate-700 dark:bg-slate-900"
+    >
+      <Search class="mx-auto mb-2 h-7 w-7 text-slate-400" />
+      <h2 class="text-base font-bold text-slate-800 dark:text-white">No matching notifications found</h2>
+      <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
+        Try shorter keywords such as "Assam", "Graduate", "APSC", "Admit Card", or browse{' '}
+        <a href="/jobs/" class="font-semibold text-blue-700 underline dark:text-blue-400">All Jobs</a>.
+      </p>
+    </div>
+  </div>
+</BaseLayout>
+
+<script is:inline define:vars={{ fallbackIndex }}>
+  (function () {
+    const form = document.getElementById('portal-search-form');
+    const input = document.getElementById('portal-search-input');
+    const resultsEl = document.getElementById('search-results');
+    const statusEl = document.getElementById('search-status');
+    const emptyEl = document.getElementById('search-empty');
+    const chips = document.querySelectorAll('.quick-search-chip');
+
+    let pagefindModule = null;
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function highlightText(text, query) {
+      const safe = escapeHtml(text);
+      const terms = query
+        .trim()
+        .split(/\s+/)
+        .filter((t) => t.length >= 2)
+        .map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+      if (!terms.length) return safe;
+      const regex = new RegExp(`(${terms.join('|')})`, 'gi');
+      return safe.replace(regex, '<mark class="rounded bg-amber-200/80 px-0.5 text-slate-900 dark:bg-amber-500/40 dark:text-white">$1</mark>');
+    }
+
+    async function loadPagefind() {
+      if (pagefindModule !== null) return pagefindModule;
+      try {
+        pagefindModule = await import('/pagefind/pagefind.js');
+        await pagefindModule.init();
+      } catch (e) {
+        pagefindModule = false;
+      }
+      return pagefindModule;
+    }
+
+    async function runSearch(query) {
+      const q = query.trim();
+      if (!resultsEl || !statusEl || !emptyEl) return;
+
+      const url = new URL(window.location.href);
+      if (q) url.searchParams.set('q', q);
+      else url.searchParams.delete('q');
+      window.history.replaceState({}, '', url.toString());
+
+      if (!q) {
+        statusEl.textContent = `Showing all ${fallbackIndex.length} indexed portal entries`;
+        emptyEl.classList.add('hidden');
+        renderItems(
+          fallbackIndex.map((item) => ({
+            title: item.title,
+            url: item.url,
+            excerpt: item.excerpt,
+            category: item.category,
+          })),
+          ''
+        );
+        return;
+      }
+
+      statusEl.textContent = `Searching for "${q}"...`;
+      const pf = await loadPagefind();
+
+      if (pf) {
+        try {
+          const searchRes = await pf.search(q);
+          const loaded = await Promise.all(searchRes.results.slice(0, 20).map((r) => r.data()));
+          if (loaded.length > 0) {
+            statusEl.textContent = `Found ${searchRes.results.length} result(s) via Pagefind for "${q}"`;
+            emptyEl.classList.add('hidden');
+            resultsEl.innerHTML = loaded
+              .map(
+                (item) => `
+              <article class="rounded-2xl border border-slate-200 bg-white p-5 transition-colors hover:border-blue-300 dark:border-slate-800 dark:bg-slate-900">
+                <a href="${escapeHtml(item.url)}" class="block">
+                  <h2 class="text-base font-bold text-[#0F2342] hover:text-blue-700 dark:text-white dark:hover:text-blue-400 sm:text-lg">
+                    ${escapeHtml(item.meta?.title || 'Untitled')}
+                  </h2>
+                  <p class="mt-1.5 text-sm text-slate-600 dark:text-slate-300">${item.excerpt}</p>
+                </a>
+              </article>
+            `
+              )
+              .join('');
+            return;
+          }
+        } catch (err) {}
+      }
+
+      // Fallback client-side search (works in dev mode or when Pagefind has no partial match)
+      const qLower = q.toLowerCase();
+      const matches = fallbackIndex.filter((item) => {
+        const hay = `${item.title} ${item.excerpt} ${item.category} ${item.tags}`.toLowerCase();
+        return qLower.split(/\s+/).every((part) => hay.includes(part));
+      });
+
+      if (!matches.length) {
+        resultsEl.innerHTML = '';
+        statusEl.textContent = `0 results for "${q}"`;
+        emptyEl.classList.remove('hidden');
+        return;
+      }
+
+      statusEl.textContent = `Found ${matches.length} result(s) for "${q}"`;
+      emptyEl.classList.add('hidden');
+      renderItems(matches, q);
+    }
+
+    function renderItems(items, query) {
+      resultsEl.innerHTML = items
+        .map(
+          (item) => `
+        <article class="rounded-2xl border border-slate-200 bg-white p-5 transition-colors hover:border-blue-300 dark:border-slate-800 dark:bg-slate-900">
+          <div class="mb-1.5">
+            <span class="rounded-md bg-blue-50 px-2 py-0.5 text-[11px] font-semibold text-blue-700 dark:bg-blue-950 dark:text-blue-300">
+              ${escapeHtml(item.category)}
+            </span>
+          </div>
+          <a href="${escapeHtml(item.url)}" class="block">
+            <h2 class="text-base font-bold text-[#0F2342] hover:text-blue-700 dark:text-white dark:hover:text-blue-400 sm:text-lg">
+              ${query ? highlightText(item.title, query) : escapeHtml(item.title)}
+            </h2>
+            <p class="mt-1 text-sm text-slate-600 dark:text-slate-300">
+              ${query ? highlightText(item.excerpt, query) : escapeHtml(item.excerpt)}
+            </p>
+          </a>
+        </article>
+      `
+        )
+        .join('');
+    }
+
+    form?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      runSearch(input?.value || '');
+    });
+
+    input?.addEventListener('input', () => {
+      runSearch(input.value);
+    });
+
+    chips.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const term = btn.getAttribute('data-quick-search') || '';
+        if (input) input.value = term;
+        runSearch(term);
+      });
+    });
+
+    const initialQ = new URLSearchParams(window.location.search).get('q') || '';
+    if (input) input.value = initialQ;
+    runSearch(initialQ);
+  })();
+</script>

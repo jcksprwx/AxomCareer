@@ -1,0 +1,16 @@
+---
+import JobsDirectoryPage from '@/components/jobs/JobsDirectoryPage.astro';
+import { getPublishedJobs } from '@/utils/content';
+
+const allJobs = await getPublishedJobs();
+const jobs = allJobs.filter((j) => j.data.category === 'northeast-jobs');
+---
+
+<JobsDirectoryPage
+  title="Northeast India Jobs"
+  description="Government and institutional recruitment across Arunachal Pradesh, Meghalaya, Manipur, Mizoram, Nagaland, Sikkim, and Tripura."
+  intro="Regional employment updates from central institutes, universities, and state agencies across the eight states of Northeast India."
+  jobs={jobs}
+  currentPath="/northeast-jobs/"
+  showCategoryFilter={false}
+/>

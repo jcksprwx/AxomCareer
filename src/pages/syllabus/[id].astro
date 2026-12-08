@@ -1,0 +1,45 @@
+---
+import { render } from 'astro:content';
+import NoticeDetailTemplate from '@/components/jobs/NoticeDetailTemplate.astro';
+import { getPublishedSyllabus } from '@/utils/content';
+
+export async function getStaticPaths() {
+  const entries = await getPublishedSyllabus();
+  return entries.map((entry) => ({ params: { id: entry.id }, props: { entry } }));
+}
+
+const { entry } = Astro.props;
+const { data } = entry;
+const { Content } = await render(entry);
+const sectionMap = {
+  syllabus: { name: 'Exam Syllabus', href: '/syllabus/' },
+  'study-material': { name: 'Study Materials', href: '/study-materials/' },
+  'career-guidance': { name: 'Career Guidance', href: '/career-guidance/' },
+};
+const sec = sectionMap[data.sectionType];
+---
+
+<NoticeDetailTemplate
+  title={data.title}
+  description={data.description}
+  organization={data.organization}
+  publishedAt={data.publishedAt}
+  updatedAt={data.updatedAt}
+  status={data.status}
+  location={data.location}
+  examDate={data.examDate}
+  lastDate={data.lastDate}
+  officialWebsite={data.officialWebsite}
+  officialNotification={data.officialNotification}
+  actionLabel={data.actionLabel}
+  actionUrl={data.actionUrl}
+  isDemo={data.isDemo}
+  verified={data.verified}
+  sectionName={sec.name}
+  sectionHref={sec.href}
+  currentPath={`/syllabus/${entry.id}/`}
+  extraMeta={data.examName ? [{ label: 'Exam / Topic', value: data.examName }] : []}
+  faqs={data.faqs}
+>
+  <Content />
+</NoticeDetailTemplate>

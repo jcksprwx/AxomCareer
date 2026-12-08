@@ -1,0 +1,38 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Breadcrumbs from '@/components/common/Breadcrumbs.astro';
+import { SITE_CONFIG } from '@/data/site';
+import { buildBreadcrumbSchema } from '@/utils/seo';
+
+const breadcrumbs = [{ name: 'Disclaimer', url: '/disclaimer/' }];
+---
+
+<BaseLayout
+  title={`Disclaimer — ${SITE_CONFIG.name}`}
+  description={`Official disclaimer for ${SITE_CONFIG.name}.`}
+  schemas={[buildBreadcrumbSchema(breadcrumbs)]}
+>
+  <article class="mx-auto max-w-4xl px-4 py-8 sm:px-6 lg:px-8">
+    <Breadcrumbs items={breadcrumbs} />
+    <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-slate-900 sm:p-8">
+      <h1 class="text-2xl font-extrabold text-[#0F2342] dark:text-white sm:text-3xl">Disclaimer</h1>
+      <div class="article-prose mt-5">
+        <p>
+          <strong>{SITE_CONFIG.disclaimer}</strong>
+        </p>
+        <h2>Accuracy &amp; Verification</h2>
+        <p>
+          While we strive to present accurate summaries of recruitment notices, admit cards, exam
+          dates, and results, inadvertent errors or subsequent corrigenda by the issuing authority
+          may occur. Candidates must always read the official notification PDF on the respective
+          authority's website before applying or making any payment.
+        </p>
+        <h2>Demonstration Entries</h2>
+        <p>
+          Any entry tagged with a <strong>DEMO</strong> badge is a structural demonstration record
+          for testing portal functionality and does not represent an active recruitment drive.
+        </p>
+      </div>
+    </div>
+  </article>
+</BaseLayout>

@@ -1,0 +1,212 @@
+---
+import { SITE_CONFIG } from '@/data/site';
+import { Search, Sparkles, ArrowRight } from '@lucide/astro';
+
+export interface SearchSuggestionItem {
+  title: string;
+  organization: string;
+  category: string;
+  url: string;
+  meta: string;
+}
+
+interface Props {
+  totalActiveCount: number;
+  suggestionsData: SearchSuggestionItem[];
+}
+
+const { totalActiveCount, suggestionsData } = Astro.props;
+---
+
+<section class="relative overflow-hidden border-b border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-950">
+  <!-- Subtle architectural grid background -->
+  <div
+    class="pointer-events-none absolute inset-0 opacity-[0.035] dark:opacity-[0.06]"
+    style="background-image: radial-gradient(#0F2342 1px, transparent 1px); background-size: 24px 24px;"
+    aria-hidden="true"
+  ></div>
+
+  <div class="relative mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8 lg:py-20">
+    <div class="mx-auto max-w-3xl text-center">
+      <!-- Latest updates indicator -->
+      <div class="mb-5 inline-flex items-center gap-2 rounded-full border border-teal-200 bg-teal-50 px-3.5 py-1 text-xs font-semibold text-teal-800 dark:border-teal-800/80 dark:bg-teal-950/60 dark:text-teal-300">
+        <span class="relative flex h-2 w-2">
+          <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-teal-500 opacity-75"></span>
+          <span class="relative inline-flex h-2 w-2 rounded-full bg-teal-600 dark:bg-teal-400"></span>
+        </span>
+        <span>Updated Daily &bull; {totalActiveCount} Portal Entries Indexed</span>
+      </div>
+
+      <h1 class="text-3xl font-extrabold tracking-tight text-[#0F2342] dark:text-white sm:text-5xl">
+        Find Your Next Opportunity
+      </h1>
+
+      <p class="mx-auto mt-4 max-w-2xl text-base leading-relaxed text-slate-600 dark:text-slate-300 sm:text-lg">
+        Your destination for the latest government jobs, recruitment notifications, examination results,
+        admit cards and career opportunities in Assam and Northeast India.
+      </p>
+
+      <!-- Working Search Bar with Instant Suggestions -->
+      <div class="relative mx-auto mt-8 max-w-2xl text-left">
+        <form
+          action="/search/"
+          method="get"
+          role="search"
+          class="flex items-center rounded-2xl border border-slate-300 bg-white p-1.5 shadow-sm transition-all focus-within:border-blue-600 focus-within:ring-2 focus-within:ring-blue-500/20 dark:border-slate-700 dark:bg-slate-900"
+        >
+          <label for="hero-search-input" class="sr-only">
+            Search jobs, organizations, districts, qualifications, or exams
+          </label>
+          <div class="flex flex-1 items-center gap-2.5 pl-3">
+            <Search class="h-5 w-5 shrink-0 text-slate-400" aria-hidden="true" />
+            <input
+              id="hero-search-input"
+              name="q"
+              type="search"
+              autocomplete="off"
+              placeholder="Search Assam Govt jobs, APSC, ADRE, district, or qualification..."
+              class="w-full bg-transparent py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:outline-none dark:text-white sm:text-base"
+              aria-autocomplete="list"
+              aria-controls="hero-search-suggestions"
+            />
+          </div>
+          <button
+            type="submit"
+            class="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-[#0F2342] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-blue-700 dark:bg-blue-600 dark:hover:bg-blue-500"
+          >
+            <span>Search</span>
+            <ArrowRight class="h-4 w-4" />
+          </button>
+        </form>
+
+        <!-- Instant Suggestions Dropdown -->
+        <div
+          id="hero-search-suggestions"
+          role="listbox"
+          class="absolute left-0 right-0 top-full z-30 mt-2 hidden max-h-80 overflow-y-auto rounded-2xl border border-slate-200 bg-white p-2 shadow-xl dark:border-slate-700 dark:bg-slate-900"
+        ></div>
+      </div>
+
+      <!-- Popular Searches -->
+      <div class="mt-5 flex flex-wrap items-center justify-center gap-2 text-xs">
+        <span class="inline-flex items-center gap-1 font-medium text-slate-500 dark:text-slate-400">
+          <Sparkles class="h-3.5 w-3.5 text-teal-600 dark:text-teal-400" />
+          Popular:
+        </span>
+        {
+          SITE_CONFIG.popularSearches.map((term) => (
+            <a
+              href={`/search/?q=${encodeURIComponent(term)}`}
+              class="rounded-full border border-slate-200 bg-slate-50 px-3 py-1 font-medium text-slate-700 transition-colors hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-blue-600 dark:hover:text-blue-400"
+            >
+              {term}
+            </a>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+</section>
+
+<script is:inline define:vars={{ suggestionsData }}>
+  (function () {
+    const input = document.getElementById('hero-search-input');
+    const panel = document.getElementById('hero-search-suggestions');
+    if (!input || !panel) return;
+
+    let activeIndex = -1;
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function renderSuggestions(query) {
+      const q = query.trim().toLowerCase();
+      if (q.length < 2) {
+        panel.classList.add('hidden');
+        panel.innerHTML = '';
+        activeIndex = -1;
+        return;
+      }
+
+      const matches = suggestionsData
+        .filter((item) => {
+          const hay = `${item.title} ${item.organization} ${item.category} ${item.meta}`.toLowerCase();
+          return hay.includes(q);
+        })
+        .slice(0, 6);
+
+      if (!matches.length) {
+        panel.innerHTML = `
+          <div class="px-3 py-3 text-xs text-slate-500 dark:text-slate-400">
+            No instant matches for "<strong>${escapeHtml(query)}</strong>". Press Enter to run full portal search.
+          </div>
+        `;
+        panel.classList.remove('hidden');
+        return;
+      }
+
+      panel.innerHTML = matches
+        .map(
+          (item, i) => `
+          <a
+            href="${escapeHtml(item.url)}"
+            role="option"
+            data-idx="${i}"
+            class="suggestion-item flex items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-sm transition-colors hover:bg-slate-100 dark:hover:bg-slate-800"
+          >
+            <div class="min-w-0">
+              <div class="truncate font-semibold text-slate-900 dark:text-white">${escapeHtml(item.title)}</div>
+              <div class="truncate text-xs text-slate-500 dark:text-slate-400">${escapeHtml(item.organization)} &bull; ${escapeHtml(item.meta)}</div>
+            </div>
+            <span class="shrink-0 rounded-md bg-blue-50 px-2 py-0.5 text-[11px] font-medium text-blue-700 dark:bg-blue-950 dark:text-blue-300">
+              ${escapeHtml(item.category)}
+            </span>
+          </a>
+        `
+        )
+        .join('');
+      panel.classList.remove('hidden');
+      activeIndex = -1;
+    }
+
+    input.addEventListener('input', (e) => renderSuggestions(e.target.value));
+
+    input.addEventListener('keydown', (e) => {
+      const items = panel.querySelectorAll('.suggestion-item');
+      if (!items.length || panel.classList.contains('hidden')) return;
+
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        activeIndex = (activeIndex + 1) % items.length;
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        activeIndex = (activeIndex - 1 + items.length) % items.length;
+      } else if (e.key === 'Enter' && activeIndex >= 0) {
+        e.preventDefault();
+        items[activeIndex].click();
+        return;
+      } else if (e.key === 'Escape') {
+        panel.classList.add('hidden');
+        return;
+      } else {
+        return;
+      }
+
+      items.forEach((el, idx) => {
+        el.classList.toggle('bg-slate-100', idx === activeIndex);
+        el.classList.toggle('dark:bg-slate-800', idx === activeIndex);
+      });
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!panel.contains(e.target) && e.target !== input) {
+        panel.classList.add('hidden');
+      }
+    });
+  })();
+</script>

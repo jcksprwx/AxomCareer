@@ -1,0 +1,43 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Breadcrumbs from '@/components/common/Breadcrumbs.astro';
+import { SITE_CONFIG } from '@/data/site';
+import { buildBreadcrumbSchema } from '@/utils/seo';
+
+const breadcrumbs = [{ name: 'About Us', url: '/about/' }];
+---
+
+<BaseLayout
+  title={`About Us — ${SITE_CONFIG.name}`}
+  description={`Learn about ${SITE_CONFIG.name}, an independent career and educational information portal for Assam and Northeast India.`}
+  schemas={[buildBreadcrumbSchema(breadcrumbs)]}
+>
+  <article class="mx-auto max-w-4xl px-4 py-8 sm:px-6 lg:px-8">
+    <Breadcrumbs items={breadcrumbs} />
+    <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-slate-900 sm:p-8">
+      <h1 class="text-2xl font-extrabold text-[#0F2342] dark:text-white sm:text-3xl">
+        About {SITE_CONFIG.name}
+      </h1>
+      <div class="article-prose mt-5">
+        <p>
+          <strong>{SITE_CONFIG.name}</strong> is an independent digital career, recruitment, and
+          educational information portal built to help students and job seekers across Assam and
+          Northeast India find clear, structured, and verifiable updates.
+        </p>
+        <h2>What We Cover</h2>
+        <ul>
+          <li>Assam State Government and Central Government recruitment notifications</li>
+          <li>District-wise employment opportunities across all 35 districts of Assam</li>
+          <li>Admit cards, examination results, and provisional/final answer keys</li>
+          <li>University admissions, scholarships, syllabi, and career guidance</li>
+        </ul>
+        <h2>Our Editorial Principle</h2>
+        <p>
+          Every recruitment summary is designed to link directly to the official government or
+          institutional portal and official notification PDF. We do not charge candidates for
+          information, and we never process job applications directly on this website.
+        </p>
+      </div>
+    </div>
+  </article>
+</BaseLayout>

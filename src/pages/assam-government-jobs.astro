@@ -1,0 +1,16 @@
+---
+import JobsDirectoryPage from '@/components/jobs/JobsDirectoryPage.astro';
+import { getPublishedJobs } from '@/utils/content';
+
+const allJobs = await getPublishedJobs();
+const jobs = allJobs.filter((j) => j.data.category === 'assam-government-jobs');
+---
+
+<JobsDirectoryPage
+  title="Assam Government Jobs"
+  description="Latest Assam Government recruitment notifications from APSC, ADRE (SLRC), SLPRB Assam Police, DHS, and Assam State Departments."
+  intro="Dedicated directory for Assam State Government recruitment drives, including APSC, ADRE Grade III & IV, Assam Police, Health Services, and Education departments."
+  jobs={jobs}
+  currentPath="/assam-government-jobs/"
+  showCategoryFilter={false}
+/>

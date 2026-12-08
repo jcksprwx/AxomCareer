@@ -1,0 +1,43 @@
+---
+import { render } from 'astro:content';
+import NoticeDetailTemplate from '@/components/jobs/NoticeDetailTemplate.astro';
+import { getPublishedScholarships } from '@/utils/content';
+
+export async function getStaticPaths() {
+  const entries = await getPublishedScholarships();
+  return entries.map((entry) => ({ params: { id: entry.id }, props: { entry } }));
+}
+
+const { entry } = Astro.props;
+const { data } = entry;
+const { Content } = await render(entry);
+const extraMeta = [
+  ...(data.amount ? [{ label: 'Scholarship Amount', value: data.amount }] : []),
+  ...(data.eligibility ? [{ label: 'Eligibility', value: data.eligibility }] : []),
+];
+---
+
+<NoticeDetailTemplate
+  title={data.title}
+  description={data.description}
+  organization={data.organization}
+  publishedAt={data.publishedAt}
+  updatedAt={data.updatedAt}
+  status={data.status}
+  location={data.location}
+  examDate={data.examDate}
+  lastDate={data.lastDate}
+  officialWebsite={data.officialWebsite}
+  officialNotification={data.officialNotification}
+  actionLabel={data.actionLabel}
+  actionUrl={data.actionUrl}
+  isDemo={data.isDemo}
+  verified={data.verified}
+  sectionName="Scholarships"
+  sectionHref="/scholarships/"
+  currentPath={`/scholarships/${entry.id}/`}
+  extraMeta={extraMeta}
+  faqs={data.faqs}
+>
+  <Content />
+</NoticeDetailTemplate>

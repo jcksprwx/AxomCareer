@@ -1,0 +1,16 @@
+---
+import JobsDirectoryPage from '@/components/jobs/JobsDirectoryPage.astro';
+import { getPublishedJobs } from '@/utils/content';
+
+const allJobs = await getPublishedJobs();
+const jobs = allJobs.filter((j) => j.data.category === 'private-jobs');
+---
+
+<JobsDirectoryPage
+  title="Private Sector Jobs in Assam & Northeast"
+  description="Private sector career opportunities in Guwahati, Assam, and Northeast India across IT, banking, healthcare, and corporate operations."
+  intro="Curated private-sector openings across Guwahati and Assam's industrial hubs. Always verify employer credentials and never pay fees for private job interviews."
+  jobs={jobs}
+  currentPath="/private-jobs/"
+  showCategoryFilter={false}
+/>
