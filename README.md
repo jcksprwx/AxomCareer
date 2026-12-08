@@ -1,4 +1,4 @@
-# Assam Career Hub
+# Axom Career Hub
 
 An independent, static-first career, recruitment, admit card, result, scholarship, and education portal for **Assam and Northeast India**, built with **Astro**, **TypeScript**, **Tailwind CSS v4**, **Lucide Icons**, and **Pagefind**.
 

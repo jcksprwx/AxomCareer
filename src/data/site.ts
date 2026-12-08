@@ -1,22 +1,22 @@
 export const SITE_CONFIG = {
-  name: 'Assam Career Hub',
-  shortName: 'AssamCareerHub',
+  name: 'Axom Career Hub',
+  shortName: 'AxomCareerHub',
   tagline: 'Assam & Northeast India Career, Recruitment & Exam Portal',
   description:
     'Your destination for the latest government jobs, recruitment notifications, examination results, admit cards and career opportunities in Assam and Northeast India.',
-  url: 'https://assamcareerhub.pages.dev',
+  url: 'https://axomcareer.pages.dev',
   locale: 'en_IN',
-  author: 'Assam Career Hub Editorial Team',
-  email: 'editorial@assamcareerhub.example.com',
+  author: 'Axom Career Hub Editorial Team',
+  email: 'editorial@axomcareer.pages.dev',
   // Replace with your Google Search Console verification token when ready
   googleSiteVerification: 'REPLACE_WITH_GSC_VERIFICATION_TOKEN',
   disclaimer:
-    'Assam Career Hub is an independent career and educational information portal. We are NOT affiliated with, endorsed by, or an official website of the Government of Assam, Government of India, or any recruitment board. Always verify details from the official notification and official portal linked in every post.',
+    'Axom Career Hub is an independent career and educational information portal. We are NOT affiliated with, endorsed by, or an official website of the Government of Assam, Government of India, or any recruitment board. Always verify details from the official notification and official portal linked in every post.',
   social: {
-    telegram: 'https://t.me/assamcareerhub_example',
-    whatsapp: 'https://whatsapp.com/channel/example',
-    facebook: 'https://facebook.com/assamcareerhub.example',
-    x: 'https://x.com/assamcareerhub_example',
+    telegram: 'https://t.me/axomcareerhub',
+    whatsapp: 'https://whatsapp.com/channel/axomcareerhub',
+    facebook: 'https://facebook.com/axomcareerhub',
+    x: 'https://x.com/axomcareerhub',
   },
   popularSearches: [
     'ADRE Grade III',

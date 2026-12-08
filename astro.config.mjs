@@ -3,7 +3,7 @@ import tailwindcss from '@tailwindcss/vite';
 import sitemap from '@astrojs/sitemap';
 
 export default defineConfig({
-  site: 'https://assamcareerhub.pages.dev',
+  site: 'https://axomcareer.pages.dev',
   output: 'static',
   trailingSlash: 'always',
   integrations: [

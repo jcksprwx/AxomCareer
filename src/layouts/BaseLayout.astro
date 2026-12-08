@@ -63,13 +63,12 @@ const canonicalUrl = canonical ?? buildCanonicalUrl(Astro.url.pathname);
       rel="stylesheet"
     />
 
-    <!-- Theme initialization (prevents flash of wrong theme) -->
+    <!-- Theme initialization (light mode default; respects saved dark preference) -->
     <script is:inline>
       (function () {
         try {
           const saved = localStorage.getItem('theme');
-          const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-          if (saved === 'dark' || (!saved && prefersDark)) {
+          if (saved === 'dark') {
             document.documentElement.classList.add('dark');
           } else {
             document.documentElement.classList.remove('dark');

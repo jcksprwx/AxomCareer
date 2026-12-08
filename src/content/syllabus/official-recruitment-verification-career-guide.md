@@ -1,6 +1,6 @@
 ---
 title: "How to Verify Assam & Central Government Job Notifications Safely"
-organization: "Assam Career Hub Career Desk"
+organization: "Axom Career Hub Career Desk"
 publishedAt: "2026-12-01"
 updatedAt: "2026-12-08"
 status: "Career Guide"
