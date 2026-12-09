@@ -123,5 +123,56 @@ const canonicalUrl = canonical ?? buildCanonicalUrl(Astro.url.pathname);
         items.forEach((el) => observer.observe(el));
       })();
     </script>
+
+    <!-- Live Days Left & Status Updater (keeps static pages accurate every day) -->
+    <script is:inline>
+      (function () {
+        const now = new Date();
+        now.setHours(0, 0, 0, 0);
+
+        function getDiffDays(endStr) {
+          if (!endStr) return null;
+          const end = new Date(endStr + 'T00:00:00');
+          if (Number.isNaN(end.getTime())) return null;
+          return Math.ceil((end.getTime() - now.getTime()) / (1000 * 60 * 60 * 24));
+        }
+
+        document.querySelectorAll('[data-live-days-left]').forEach((el) => {
+          const manual = el.getAttribute('data-manual');
+          if (manual === 'closed' || manual === 'result-declared' || manual === 'admit-card-available') {
+            el.textContent = '';
+            return;
+          }
+          const diff = getDiffDays(el.getAttribute('data-end'));
+          if (diff === null || diff < 0) {
+            el.textContent = '';
+            return;
+          }
+          const mode = el.getAttribute('data-live-days-left');
+          if (mode === 'detail') {
+            el.textContent = diff === 0 ? '(Closes Today)' : `(${diff} day${diff === 1 ? '' : 's'} left)`;
+          } else {
+            el.textContent = diff === 0 ? '• Closes Today' : `• ${diff}d left`;
+          }
+        });
+
+        document.querySelectorAll('[data-live-status]').forEach((el) => {
+          const manual = el.getAttribute('data-manual');
+          if (manual === 'result-declared' || manual === 'admit-card-available' || manual === 'closed') return;
+          const diff = getDiffDays(el.getAttribute('data-end'));
+          if (diff === null) return;
+          if (diff < 0) {
+            el.textContent = 'Application Closed';
+            el.className = 'inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold bg-slate-100 text-slate-700 border-slate-300 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700';
+          } else if (diff <= 5) {
+            el.textContent = 'Closing Soon';
+            el.className = 'inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold bg-amber-50 text-amber-800 border-amber-300 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-800';
+          } else {
+            el.textContent = 'Application Open';
+            el.className = 'inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800';
+          }
+        });
+      })();
+    </script>
   </body>
 </html>

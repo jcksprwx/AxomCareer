@@ -116,7 +116,12 @@ const schemas = [
         >
           {categoryLabel}
         </a>
-        <span class:list={['inline-flex items-center rounded-full border px-3 py-0.5 text-xs font-semibold', statusInfo.classes]}>
+        <span
+          data-live-status
+          data-end={data.applicationEnd ? data.applicationEnd.toISOString().slice(0, 10) : ''}
+          data-manual={data.status}
+          class:list={['inline-flex items-center rounded-full border px-3 py-0.5 text-xs font-semibold', statusInfo.classes]}
+        >
           {statusInfo.label}
         </span>
         {data.isDemo && <DemoBadge />}
@@ -163,9 +168,16 @@ const schemas = [
           <p class="text-lg font-extrabold text-[#0F2342] dark:text-white">
             {formatDate(data.applicationEnd)}
             {
-              remaining !== null && remaining >= 0 && statusInfo.key !== 'closed' && (
-                <span class="ml-2 text-sm font-semibold text-teal-700 dark:text-teal-300">
-                  ({remaining === 0 ? 'Closes Today' : `${remaining} day${remaining === 1 ? '' : 's'} left`})
+              data.applicationEnd && (
+                <span
+                  data-live-days-left="detail"
+                  data-end={data.applicationEnd.toISOString().slice(0, 10)}
+                  data-manual={data.status}
+                  class="ml-2 text-sm font-semibold text-teal-700 dark:text-teal-300"
+                >
+                  {remaining !== null && remaining >= 0 && statusInfo.key !== 'closed'
+                    ? `(${remaining === 0 ? 'Closes Today' : `${remaining} day${remaining === 1 ? '' : 's'} left`})`
+                    : ''}
                 </span>
               )
             }
