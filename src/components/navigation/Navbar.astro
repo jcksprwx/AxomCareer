@@ -2,7 +2,7 @@
 import { PRIMARY_NAV, MORE_NAV } from '@/data/navigation';
 import { SITE_CONFIG } from '@/data/site';
 import BrandLogo from '@/components/common/BrandLogo.astro';
-import { Search, Sun, Moon, ChevronDown, Menu, X, Wrench } from '@lucide/astro';
+import { Search, Sun, Moon, ChevronDown, Menu, X, Wrench, Palette } from '@lucide/astro';
 
 const currentPath = Astro.url.pathname;
 
@@ -111,6 +111,57 @@ function isActive(href: string): boolean {
         <Search class="h-4 w-4" />
         <span class="hidden sm:inline">Search</span>
       </a>
+
+      <!-- Color Theme Picker -->
+      <div class="relative" id="color-theme-container">
+        <button
+          id="color-theme-btn"
+          type="button"
+          class="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-700 transition-colors hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800"
+          aria-label="Choose color theme"
+          aria-expanded="false"
+          aria-haspopup="true"
+          title="Change color theme"
+        >
+          <Palette class="h-4 w-4" />
+        </button>
+
+        <div
+          id="color-theme-menu"
+          class="invisible absolute right-0 mt-2 w-48 origin-top-right scale-95 rounded-xl border border-slate-200 bg-white p-1.5 opacity-0 shadow-lg transition-all duration-150 dark:border-slate-800 dark:bg-slate-900"
+          role="menu"
+          aria-labelledby="color-theme-btn"
+        >
+          <div class="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+            Color Theme
+          </div>
+          <button type="button" data-set-color="navy" role="menuitem" class="color-theme-opt flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-xs font-medium text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800">
+            <span class="h-3.5 w-3.5 rounded-full bg-[#0F2342] ring-1 ring-slate-300"></span>
+            <span class="flex-1">Navy &amp; Teal</span>
+            <span class="color-check hidden text-blue-600">✓</span>
+          </button>
+          <button type="button" data-set-color="emerald" role="menuitem" class="color-theme-opt flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-xs font-medium text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800">
+            <span class="h-3.5 w-3.5 rounded-full bg-[#064E3B] ring-1 ring-slate-300"></span>
+            <span class="flex-1">Emerald Forest</span>
+            <span class="color-check hidden text-emerald-600">✓</span>
+          </button>
+          <button type="button" data-set-color="indigo" role="menuitem" class="color-theme-opt flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-xs font-medium text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800">
+            <span class="h-3.5 w-3.5 rounded-full bg-[#1E1B4B] ring-1 ring-slate-300"></span>
+            <span class="flex-1">Royal Indigo</span>
+            <span class="color-check hidden text-indigo-600">✓</span>
+          </button>
+          <button type="button" data-set-color="crimson" role="menuitem" class="color-theme-opt flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-xs font-medium text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800">
+            <span class="h-3.5 w-3.5 rounded-full bg-[#7F1D1D] ring-1 ring-slate-300"></span>
+            <span class="flex-1">Assam Crimson</span>
+            <span class="color-check hidden text-rose-600">✓</span>
+          </button>
+          <button type="button" data-set-color="amber" role="menuitem" class="color-theme-opt flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-xs font-medium text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800">
+            <span class="h-3.5 w-3.5 rounded-full bg-[#C2410C] ring-1 ring-slate-300"></span>
+            <span class="flex-1">Sunset Amber</span>
+            <span class="color-check hidden text-amber-600">✓</span>
+          </button>
+        </div>
+      </div>
 
       <button
         id="theme-toggle"
@@ -254,6 +305,64 @@ function isActive(href: string): boolean {
         if (e.key === 'Escape') {
           setDropdown(false);
         }
+      });
+    }
+
+    // Color Theme Picker
+    const colorBtn = document.getElementById('color-theme-btn');
+    const colorMenu = document.getElementById('color-theme-menu');
+    const colorOpts = document.querySelectorAll('.color-theme-opt');
+
+    function syncColorChecks(activeTheme) {
+      colorOpts.forEach((opt) => {
+        const isCurrent = opt.getAttribute('data-set-color') === activeTheme;
+        const chk = opt.querySelector('.color-check');
+        if (chk) chk.classList.toggle('hidden', !isCurrent);
+      });
+    }
+
+    function setColorMenu(open) {
+      if (!colorBtn || !colorMenu) return;
+      colorBtn.setAttribute('aria-expanded', String(open));
+      if (open) {
+        colorMenu.classList.remove('invisible', 'opacity-0', 'scale-95');
+        colorMenu.classList.add('visible', 'opacity-100', 'scale-100');
+      } else {
+        colorMenu.classList.add('invisible', 'opacity-0', 'scale-95');
+        colorMenu.classList.remove('visible', 'opacity-100', 'scale-100');
+      }
+    }
+
+    syncColorChecks(document.documentElement.getAttribute('data-color-theme') || 'navy');
+
+    if (colorBtn && colorMenu) {
+      colorBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const isOpen = colorBtn.getAttribute('aria-expanded') === 'true';
+        setColorMenu(!isOpen);
+      });
+
+      colorOpts.forEach((opt) => {
+        opt.addEventListener('click', () => {
+          const chosen = opt.getAttribute('data-set-color') || 'navy';
+          document.documentElement.setAttribute('data-color-theme', chosen);
+          try {
+            localStorage.setItem('color-theme', chosen);
+          } catch (e) {}
+          syncColorChecks(chosen);
+          setColorMenu(false);
+        });
+      });
+
+      document.addEventListener('click', (e) => {
+        const container = document.getElementById('color-theme-container');
+        if (container && !container.contains(e.target)) {
+          setColorMenu(false);
+        }
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') setColorMenu(false);
       });
     }
   })();

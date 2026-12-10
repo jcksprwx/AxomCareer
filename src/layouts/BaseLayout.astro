@@ -63,7 +63,7 @@ const canonicalUrl = canonical ?? buildCanonicalUrl(Astro.url.pathname);
       rel="stylesheet"
     />
 
-    <!-- Theme initialization (light mode default; respects saved dark preference) -->
+    <!-- Theme initialization (light mode default; respects saved dark & color theme) -->
     <script is:inline>
       (function () {
         try {
@@ -73,6 +73,8 @@ const canonicalUrl = canonical ?? buildCanonicalUrl(Astro.url.pathname);
           } else {
             document.documentElement.classList.remove('dark');
           }
+          const colorTheme = localStorage.getItem('color-theme') || 'navy';
+          document.documentElement.setAttribute('data-color-theme', colorTheme);
         } catch (e) {}
       })();
     </script>
