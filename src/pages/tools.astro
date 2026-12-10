@@ -176,12 +176,36 @@ const tools = [
             </div>
           </div>
 
-          <div>
-            <label for="resize-format" class="mb-1 block text-xs font-semibold">Output Format</label>
-            <select id="resize-format" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800">
-              <option value="image/jpeg">JPG (.jpg)</option>
-              <option value="image/png">PNG (.png)</option>
-            </select>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="resize-mode" class="mb-1 block text-xs font-semibold">Fit Mode</label>
+              <select id="resize-mode" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800">
+                <option value="crop">Live Crop &amp; Pan</option>
+                <option value="stretch">Stretch to Fit</option>
+              </select>
+            </div>
+            <div>
+              <label for="resize-format" class="mb-1 block text-xs font-semibold">Output Format</label>
+              <select id="resize-format" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800">
+                <option value="image/jpeg">JPG (.jpg)</option>
+                <option value="image/png">PNG (.png)</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="resize-crop-controls" class="rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-slate-700 dark:bg-slate-800/60">
+            <div class="mb-1.5 flex items-center justify-between text-xs">
+              <label for="resize-zoom" class="font-semibold text-slate-700 dark:text-slate-200">
+                Crop Zoom: <span id="resize-zoom-val" class="text-blue-700 dark:text-blue-400">1.00×</span>
+              </label>
+              <button id="resize-reset-crop" type="button" class="font-semibold text-blue-700 hover:underline dark:text-blue-400">
+                Reset Crop
+              </button>
+            </div>
+            <input id="resize-zoom" type="range" min="1" max="3" step="0.05" value="1" class="w-full accent-[#0F2342] dark:accent-blue-500" />
+            <p class="mt-1 text-[11px] text-slate-500 dark:text-slate-400">
+              Drag directly on the preview image to adjust the crop area.
+            </p>
           </div>
 
           <button id="resize-btn" type="button" class="inline-flex items-center gap-2 rounded-xl bg-[#0F2342] px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-700 dark:bg-blue-600">
@@ -190,8 +214,8 @@ const tools = [
         </div>
 
         <div class="flex flex-col items-center justify-center rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-5 dark:border-slate-700 dark:bg-slate-800/40">
-          <canvas id="resize-canvas" class="max-h-60 max-w-full rounded border border-slate-200 bg-white dark:border-slate-700"></canvas>
-          <p id="resize-info" class="mt-2 text-xs text-slate-500 dark:text-slate-400">Preview will appear here</p>
+          <canvas id="resize-canvas" class="max-h-64 max-w-full cursor-grab touch-none rounded border-2 border-blue-500/60 bg-white shadow-xs active:cursor-grabbing dark:border-blue-400/60"></canvas>
+          <p id="resize-info" class="mt-2.5 text-center text-xs text-slate-500 dark:text-slate-400">Preview will appear here</p>
         </div>
       </div>
     </section>
@@ -539,40 +563,132 @@ const tools = [
       });
     });
 
-    // --- 2. PHOTO & SIGNATURE RESIZER ---
+    // --- 2. PHOTO & SIGNATURE RESIZER (WITH LIVE CROP, PAN & ZOOM) ---
     const resizeFile = document.getElementById('resize-file');
     const resizeW = document.getElementById('resize-w');
     const resizeH = document.getElementById('resize-h');
+    const resizeMode = document.getElementById('resize-mode');
+    const resizeZoom = document.getElementById('resize-zoom');
+    const resizeZoomVal = document.getElementById('resize-zoom-val');
+    const resizeResetCrop = document.getElementById('resize-reset-crop');
+    const resizeCropControls = document.getElementById('resize-crop-controls');
     const resizeFmt = document.getElementById('resize-format');
     const resizeBtn = document.getElementById('resize-btn');
     const resizeCanvas = document.getElementById('resize-canvas');
     const resizeInfo = document.getElementById('resize-info');
     let loadedResizeImg = null;
+    let panX = 0;
+    let panY = 0;
+    let isDraggingCrop = false;
+    let dragStartX = 0;
+    let dragStartY = 0;
 
     function drawResized() {
       if (!loadedResizeImg || !resizeCanvas) return;
       const w = Math.max(10, Number(resizeW?.value) || 200);
       const h = Math.max(10, Number(resizeH?.value) || 230);
+      const mode = resizeMode?.value || 'crop';
+      const zoom = Math.max(1, Number(resizeZoom?.value) || 1);
+
+      if (resizeZoomVal) resizeZoomVal.textContent = `${zoom.toFixed(2)}×`;
+      if (resizeCropControls) resizeCropControls.classList.toggle('hidden', mode !== 'crop');
+      resizeCanvas.classList.toggle('cursor-grab', mode === 'crop');
+
       resizeCanvas.width = w;
       resizeCanvas.height = h;
       const ctx = resizeCanvas.getContext('2d');
       ctx.fillStyle = '#ffffff';
       ctx.fillRect(0, 0, w, h);
-      ctx.drawImage(loadedResizeImg, 0, 0, w, h);
-      if (resizeInfo) resizeInfo.textContent = `Output dimensions: ${w} × ${h} px`;
+
+      if (mode === 'stretch') {
+        ctx.drawImage(loadedResizeImg, 0, 0, w, h);
+        if (resizeInfo) resizeInfo.textContent = `Output dimensions: ${w} × ${h} px (Stretched)`;
+        return;
+      }
+
+      const coverScale = Math.max(w / loadedResizeImg.width, h / loadedResizeImg.height) * zoom;
+      const drawW = loadedResizeImg.width * coverScale;
+      const drawH = loadedResizeImg.height * coverScale;
+      const maxPanX = Math.max(0, (drawW - w) / 2);
+      const maxPanY = Math.max(0, (drawH - h) / 2);
+
+      panX = Math.min(maxPanX, Math.max(-maxPanX, panX));
+      panY = Math.min(maxPanY, Math.max(-maxPanY, panY));
+
+      const dx = (w - drawW) / 2 + panX;
+      const dy = (h - drawH) / 2 + panY;
+      ctx.drawImage(loadedResizeImg, dx, dy, drawW, drawH);
+
+      if (resizeInfo) {
+        resizeInfo.textContent = `Drag preview to crop • Output: ${w} × ${h} px (${zoom.toFixed(2)}×)`;
+      }
     }
 
     resizeFile?.addEventListener('change', async (e) => {
       const f = e.target.files?.[0];
       if (!f) return;
       loadedResizeImg = await loadImageFile(f);
+      panX = 0;
+      panY = 0;
+      if (resizeZoom) resizeZoom.value = '1';
       drawResized();
     });
-    [resizeW, resizeH].forEach((el) => el?.addEventListener('input', drawResized));
+
+    [resizeW, resizeH, resizeMode, resizeZoom].forEach((el) => el?.addEventListener('input', drawResized));
+    resizeMode?.addEventListener('change', drawResized);
+
+    resizeResetCrop?.addEventListener('click', () => {
+      panX = 0;
+      panY = 0;
+      if (resizeZoom) resizeZoom.value = '1';
+      drawResized();
+    });
+
+    resizeCanvas?.addEventListener('pointerdown', (e) => {
+      if (!loadedResizeImg || (resizeMode?.value || 'crop') !== 'crop') return;
+      isDraggingCrop = true;
+      dragStartX = e.clientX;
+      dragStartY = e.clientY;
+      resizeCanvas.setPointerCapture(e.pointerId);
+    });
+
+    resizeCanvas?.addEventListener('pointermove', (e) => {
+      if (!isDraggingCrop || !loadedResizeImg) return;
+      const rect = resizeCanvas.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      const scaleX = resizeCanvas.width / rect.width;
+      const scaleY = resizeCanvas.height / rect.height;
+      panX += (e.clientX - dragStartX) * scaleX;
+      panY += (e.clientY - dragStartY) * scaleY;
+      dragStartX = e.clientX;
+      dragStartY = e.clientY;
+      drawResized();
+    });
+
+    ['pointerup', 'pointercancel'].forEach((evt) => {
+      resizeCanvas?.addEventListener(evt, () => {
+        isDraggingCrop = false;
+      });
+    });
+
+    resizeCanvas?.addEventListener(
+      'wheel',
+      (e) => {
+        if (!loadedResizeImg || (resizeMode?.value || 'crop') !== 'crop' || !resizeZoom) return;
+        e.preventDefault();
+        const next = Math.min(3, Math.max(1, Number(resizeZoom.value) + (e.deltaY < 0 ? 0.1 : -0.1)));
+        resizeZoom.value = next.toFixed(2);
+        drawResized();
+      },
+      { passive: false }
+    );
+
     document.querySelectorAll('.resize-preset').forEach((btn) => {
       btn.addEventListener('click', () => {
         if (resizeW) resizeW.value = btn.getAttribute('data-rw');
         if (resizeH) resizeH.value = btn.getAttribute('data-rh');
+        panX = 0;
+        panY = 0;
         drawResized();
       });
     });
