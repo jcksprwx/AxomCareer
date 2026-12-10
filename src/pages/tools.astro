@@ -394,6 +394,39 @@ const tools = [
       </div>
     </section>
   </div>
+
+  <style>
+    @media print {
+      @page {
+        size: A4;
+        margin: 14mm;
+      }
+
+      body {
+        background: #ffffff !important;
+      }
+
+      body * {
+        visibility: hidden !important;
+      }
+
+      #cv-sheet,
+      #cv-sheet * {
+        visibility: visible !important;
+      }
+
+      #cv-sheet {
+        position: absolute !important;
+        left: 0 !important;
+        top: 0 !important;
+        width: 100% !important;
+        border: none !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+    }
+  </style>
 </BaseLayout>
 
 <script is:inline>
