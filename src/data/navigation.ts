@@ -16,6 +16,7 @@ export const PRIMARY_NAV: NavItem[] = [
 ];
 
 export const MORE_NAV: NavItem[] = [
+  { label: 'Candidate Tools', href: '/tools/' },
   { label: 'Private Jobs', href: '/private-jobs/' },
   { label: 'Northeast Jobs', href: '/northeast-jobs/' },
   { label: 'Exam Syllabus', href: '/syllabus/' },
@@ -36,6 +37,7 @@ export const FOOTER_CATEGORIES: NavItem[] = [
 ];
 
 export const FOOTER_RESOURCES: NavItem[] = [
+  { label: 'Candidate Tools', href: '/tools/' },
   { label: 'Admission Updates', href: '/admissions/' },
   { label: 'Scholarships', href: '/scholarships/' },
   { label: 'Study Materials', href: '/study-materials/' },

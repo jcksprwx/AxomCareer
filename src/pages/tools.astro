@@ -1,0 +1,831 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Breadcrumbs from '@/components/common/Breadcrumbs.astro';
+import { buildBreadcrumbSchema } from '@/utils/seo';
+import {
+  Wrench,
+  CalendarClock,
+  Maximize2,
+  Minimize2,
+  Layers,
+  FileText,
+  UserCheck,
+  ShieldCheck,
+  Download,
+  Printer,
+  Plus,
+} from '@lucide/astro';
+
+const breadcrumbs = [{ name: 'Candidate Tools', url: '/tools/' }];
+
+const tools = [
+  { id: 'age', label: 'Age Calculator', icon: CalendarClock },
+  { id: 'resizer', label: 'Photo & Sign Resizer', icon: Maximize2 },
+  { id: 'compressor', label: 'Image Compressor', icon: Minimize2 },
+  { id: 'combiner', label: 'Image Combiner', icon: Layers },
+  { id: 'pdf', label: 'Image to PDF', icon: FileText },
+  { id: 'resume', label: 'Resume / CV Maker', icon: UserCheck },
+];
+---
+
+<BaseLayout
+  title="Candidate Utility Tools — Age Calculator, Image Resizer, Compressor, PDF & CV Maker"
+  description="Free browser-based tools for Assam & Central Govt job applicants: Age Calculator, Photo & Signature Resizer, KB Compressor, Image Combiner, Image to PDF, and Resume Maker."
+  schemas={[buildBreadcrumbSchema(breadcrumbs)]}
+>
+  <div class="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8 print:p-0">
+    <div class="print:hidden">
+      <Breadcrumbs items={breadcrumbs} />
+
+      <header class="mb-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-slate-900 sm:p-8">
+        <div class="mb-2 inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-teal-700 dark:text-teal-400">
+          <Wrench class="h-4 w-4" />
+          <span>Applicant Utility Suite</span>
+        </div>
+        <h1 class="text-2xl font-extrabold tracking-tight text-[#0F2342] dark:text-white sm:text-3xl">
+          Candidate Utility Tools
+        </h1>
+        <p class="mt-2 max-w-3xl text-sm text-slate-600 dark:text-slate-300 sm:text-base">
+          Prepare your documents for APSC, SLPRB, SSC, RRB, and college portals in seconds.
+        </p>
+        <div class="mt-4 inline-flex items-center gap-2 rounded-xl border border-teal-200 bg-teal-50 px-3.5 py-2 text-xs font-semibold text-teal-800 dark:border-teal-800 dark:bg-teal-950/60 dark:text-teal-300">
+          <ShieldCheck class="h-4 w-4 shrink-0" />
+          <span>100% Browser-Based &bull; Files never leave your device &bull; Free &amp; No Sign-up</span>
+        </div>
+      </header>
+
+      <!-- Tool Tabs -->
+      <div
+        role="tablist"
+        aria-label="Candidate Tools"
+        class="mb-6 flex flex-wrap gap-2 rounded-2xl border border-slate-200 bg-white p-2 shadow-xs dark:border-slate-800 dark:bg-slate-900"
+      >
+        {
+          tools.map((t, idx) => {
+            const Icon = t.icon;
+            return (
+              <button
+                type="button"
+                role="tab"
+                data-tool-tab={t.id}
+                aria-selected={idx === 0 ? 'true' : 'false'}
+                class:list={[
+                  'tool-tab inline-flex items-center gap-2 rounded-xl px-3.5 py-2.5 text-xs font-semibold transition-colors sm:text-sm',
+                  idx === 0
+                    ? 'bg-[#0F2342] text-white dark:bg-blue-600'
+                    : 'text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800',
+                ]}
+              >
+                <Icon class="h-4 w-4 shrink-0" />
+                <span>{t.label}</span>
+              </button>
+            );
+          })
+        }
+      </div>
+    </div>
+
+    <!-- 1. AGE CALCULATOR -->
+    <section
+      id="panel-age"
+      data-tool-panel="age"
+      class="tool-panel rounded-2xl border border-slate-200 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-slate-900 sm:p-8 print:hidden"
+    >
+      <h2 class="text-xl font-bold text-[#0F2342] dark:text-white">Age Calculator</h2>
+      <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">
+        Calculate your exact age as of any recruitment notification cutoff date.
+      </p>
+
+      <div class="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <div>
+          <label for="age-dob" class="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-300">
+            Date of Birth
+          </label>
+          <input
+            id="age-dob"
+            type="date"
+            class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 focus:border-blue-600 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+          />
+        </div>
+        <div>
+          <label for="age-cutoff" class="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-300">
+            Age As On (Cutoff Date)
+          </label>
+          <input
+            id="age-cutoff"
+            type="date"
+            class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 focus:border-blue-600 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+          />
+        </div>
+      </div>
+
+      <div class="mt-3 flex flex-wrap gap-2 text-xs">
+        <button type="button" data-cutoff-preset="today" class="cutoff-preset rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 font-medium text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">
+          Today
+        </button>
+        <button type="button" data-cutoff-preset="2026-01-01" class="cutoff-preset rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 font-medium text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">
+          01 Jan 2026
+        </button>
+        <button type="button" data-cutoff-preset="2027-01-01" class="cutoff-preset rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 font-medium text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">
+          01 Jan 2027
+        </button>
+      </div>
+
+      <div id="age-result" class="mt-6 hidden rounded-2xl border border-blue-200 bg-blue-50/70 p-5 dark:border-blue-900 dark:bg-blue-950/40">
+        <p class="text-xs font-semibold uppercase tracking-wider text-blue-700 dark:text-blue-300">Exact Age</p>
+        <p id="age-main-text" class="mt-1 text-2xl font-extrabold text-[#0F2342] dark:text-white"></p>
+        <p id="age-extra-text" class="mt-2 text-xs text-slate-600 dark:text-slate-300"></p>
+      </div>
+    </section>
+
+    <!-- 2. PHOTO & SIGNATURE RESIZER -->
+    <section
+      id="panel-resizer"
+      data-tool-panel="resizer"
+      class="tool-panel hidden rounded-2xl border border-slate-200 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-slate-900 sm:p-8 print:hidden"
+    >
+      <h2 class="text-xl font-bold text-[#0F2342] dark:text-white">Photo &amp; Signature Resizer</h2>
+      <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">
+        Resize passport photos and signatures to exact pixel dimensions required by recruitment portals.
+      </p>
+
+      <div class="mt-5 grid grid-cols-1 gap-5 lg:grid-cols-2">
+        <div class="space-y-4">
+          <div>
+            <label for="resize-file" class="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-300">
+              Select Image (JPG, PNG, WebP)
+            </label>
+            <input id="resize-file" type="file" accept="image/*" class="block w-full text-sm text-slate-600 file:mr-3 file:rounded-lg file:border-0 file:bg-blue-50 file:px-3.5 file:py-2 file:text-xs file:font-semibold file:text-blue-700 hover:file:bg-blue-100 dark:text-slate-300" />
+          </div>
+
+          <div class="flex flex-wrap gap-2 text-xs">
+            <button type="button" data-rw="200" data-rh="230" class="resize-preset rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 font-medium text-slate-700 hover:bg-blue-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">Passport (200×230)</button>
+            <button type="button" data-rw="350" data-rh="450" class="resize-preset rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 font-medium text-slate-700 hover:bg-blue-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">3.5×4.5 cm (350×450)</button>
+            <button type="button" data-rw="140" data-rh="60" class="resize-preset rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 font-medium text-slate-700 hover:bg-blue-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">Signature (140×60)</button>
+            <button type="button" data-rw="300" data-rh="120" class="resize-preset rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 font-medium text-slate-700 hover:bg-blue-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">Sign HD (300×120)</button>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="resize-w" class="mb-1 block text-xs font-semibold">Width (px)</label>
+              <input id="resize-w" type="number" value="200" min="10" max="4000" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800" />
+            </div>
+            <div>
+              <label for="resize-h" class="mb-1 block text-xs font-semibold">Height (px)</label>
+              <input id="resize-h" type="number" value="230" min="10" max="4000" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800" />
+            </div>
+          </div>
+
+          <div>
+            <label for="resize-format" class="mb-1 block text-xs font-semibold">Output Format</label>
+            <select id="resize-format" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800">
+              <option value="image/jpeg">JPG (.jpg)</option>
+              <option value="image/png">PNG (.png)</option>
+            </select>
+          </div>
+
+          <button id="resize-btn" type="button" class="inline-flex items-center gap-2 rounded-xl bg-[#0F2342] px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-700 dark:bg-blue-600">
+            <Download class="h-4 w-4" /> Resize &amp; Download
+          </button>
+        </div>
+
+        <div class="flex flex-col items-center justify-center rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-5 dark:border-slate-700 dark:bg-slate-800/40">
+          <canvas id="resize-canvas" class="max-h-60 max-w-full rounded border border-slate-200 bg-white dark:border-slate-700"></canvas>
+          <p id="resize-info" class="mt-2 text-xs text-slate-500 dark:text-slate-400">Preview will appear here</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. IMAGE COMPRESSOR -->
+    <section
+      id="panel-compressor"
+      data-tool-panel="compressor"
+      class="tool-panel hidden rounded-2xl border border-slate-200 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-slate-900 sm:p-8 print:hidden"
+    >
+      <h2 class="text-xl font-bold text-[#0F2342] dark:text-white">Image Compressor (Target KB)</h2>
+      <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">
+        Compress photos, signatures, or scanned certificates under strict KB limits (20 KB, 50 KB, 100 KB, etc.).
+      </p>
+
+      <div class="mt-5 grid grid-cols-1 gap-5 lg:grid-cols-2">
+        <div class="space-y-4">
+          <div>
+            <label for="comp-file" class="mb-1.5 block text-xs font-semibold">Select Image</label>
+            <input id="comp-file" type="file" accept="image/*" class="block w-full text-sm text-slate-600 file:mr-3 file:rounded-lg file:border-0 file:bg-blue-50 file:px-3.5 file:py-2 file:text-xs file:font-semibold file:text-blue-700 dark:text-slate-300" />
+          </div>
+
+          <div class="flex flex-wrap gap-2 text-xs">
+            <button type="button" data-kb="20" class="comp-preset rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 font-medium text-slate-700 hover:bg-blue-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">Under 20 KB</button>
+            <button type="button" data-kb="50" class="comp-preset rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 font-medium text-slate-700 hover:bg-blue-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">Under 50 KB</button>
+            <button type="button" data-kb="100" class="comp-preset rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 font-medium text-slate-700 hover:bg-blue-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">Under 100 KB</button>
+            <button type="button" data-kb="200" class="comp-preset rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 font-medium text-slate-700 hover:bg-blue-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">Under 200 KB</button>
+          </div>
+
+          <div>
+            <label for="comp-kb" class="mb-1 block text-xs font-semibold">Target Maximum Size (KB)</label>
+            <input id="comp-kb" type="number" value="50" min="5" max="5000" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800" />
+          </div>
+
+          <button id="comp-btn" type="button" class="inline-flex items-center gap-2 rounded-xl bg-[#0F2342] px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-700 dark:bg-blue-600">
+            <Minimize2 class="h-4 w-4" /> Compress &amp; Download
+          </button>
+        </div>
+
+        <div class="flex flex-col items-center justify-center rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-5 dark:border-slate-700 dark:bg-slate-800/40">
+          <img id="comp-preview" alt="Compressed image preview" class="hidden max-h-56 rounded border border-slate-200" />
+          <p id="comp-info" class="mt-2 text-center text-xs text-slate-500 dark:text-slate-400">Upload an image and click Compress</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. IMAGE COMBINER -->
+    <section
+      id="panel-combiner"
+      data-tool-panel="combiner"
+      class="tool-panel hidden rounded-2xl border border-slate-200 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-slate-900 sm:p-8 print:hidden"
+    >
+      <h2 class="text-xl font-bold text-[#0F2342] dark:text-white">Image Combiner</h2>
+      <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">
+        Merge front &amp; back of ID cards or photo + signature into a single image.
+      </p>
+
+      <div class="mt-5 grid grid-cols-1 gap-5 lg:grid-cols-2">
+        <div class="space-y-4">
+          <div>
+            <label for="comb-files" class="mb-1.5 block text-xs font-semibold">Select 2 or more images</label>
+            <input id="comb-files" type="file" accept="image/*" multiple class="block w-full text-sm text-slate-600 file:mr-3 file:rounded-lg file:border-0 file:bg-blue-50 file:px-3.5 file:py-2 file:text-xs file:font-semibold file:text-blue-700 dark:text-slate-300" />
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="comb-dir" class="mb-1 block text-xs font-semibold">Layout Direction</label>
+              <select id="comb-dir" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800">
+                <option value="vertical">Vertical (Top to Bottom)</option>
+                <option value="horizontal">Horizontal (Side by Side)</option>
+              </select>
+            </div>
+            <div>
+              <label for="comb-gap" class="mb-1 block text-xs font-semibold">Gap (px)</label>
+              <input id="comb-gap" type="number" value="16" min="0" max="100" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800" />
+            </div>
+          </div>
+
+          <button id="comb-btn" type="button" class="inline-flex items-center gap-2 rounded-xl bg-[#0F2342] px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-700 dark:bg-blue-600">
+            <Download class="h-4 w-4" /> Merge &amp; Download JPG
+          </button>
+        </div>
+
+        <div class="flex flex-col items-center justify-center rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-5 dark:border-slate-700 dark:bg-slate-800/40">
+          <canvas id="comb-canvas" class="max-h-64 max-w-full rounded border border-slate-200 bg-white"></canvas>
+          <p id="comb-info" class="mt-2 text-xs text-slate-500 dark:text-slate-400">Select 2+ images to merge</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. IMAGE TO PDF -->
+    <section
+      id="panel-pdf"
+      data-tool-panel="pdf"
+      class="tool-panel hidden rounded-2xl border border-slate-200 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-slate-900 sm:p-8 print:hidden"
+    >
+      <h2 class="text-xl font-bold text-[#0F2342] dark:text-white">Image to PDF Converter</h2>
+      <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">
+        Convert one or multiple certificate photos into a clean A4 PDF document locally in your browser.
+      </p>
+
+      <div class="mt-5 space-y-4">
+        <div>
+          <label for="pdf-files" class="mb-1.5 block text-xs font-semibold">Select Images (JPG, PNG, WebP)</label>
+          <input id="pdf-files" type="file" accept="image/*" multiple class="block w-full text-sm text-slate-600 file:mr-3 file:rounded-lg file:border-0 file:bg-blue-50 file:px-3.5 file:py-2 file:text-xs file:font-semibold file:text-blue-700 dark:text-slate-300" />
+        </div>
+
+        <div id="pdf-list" class="text-xs text-slate-600 dark:text-slate-300"></div>
+
+        <button id="pdf-btn" type="button" class="inline-flex items-center gap-2 rounded-xl bg-[#0F2342] px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-700 dark:bg-blue-600">
+          <Download class="h-4 w-4" /> Convert &amp; Download PDF
+        </button>
+      </div>
+    </section>
+
+    <!-- 6. RESUME / CV MAKER -->
+    <section
+      id="panel-resume"
+      data-tool-panel="resume"
+      class="tool-panel hidden rounded-2xl border border-slate-200 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-slate-900 sm:p-8 print:border-0 print:shadow-none print:p-0"
+    >
+      <div class="mb-5 flex flex-wrap items-center justify-between gap-3 print:hidden">
+        <div>
+          <h2 class="text-xl font-bold text-[#0F2342] dark:text-white">Resume / CV Maker</h2>
+          <p class="text-sm text-slate-600 dark:text-slate-400">Fill your details and click Print / Save as PDF.</p>
+        </div>
+        <button id="cv-print-btn" type="button" class="inline-flex items-center gap-2 rounded-xl bg-[#0F2342] px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-700 dark:bg-blue-600">
+          <Printer class="h-4 w-4" /> Print / Save as PDF
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 gap-6 lg:grid-cols-12 print:block">
+        <!-- Form -->
+        <div class="space-y-3 lg:col-span-5 print:hidden">
+          <input id="cv-name" type="text" placeholder="Full Name" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800" />
+          <div class="grid grid-cols-2 gap-2">
+            <input id="cv-phone" type="text" placeholder="Phone Number" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800" />
+            <input id="cv-email" type="email" placeholder="Email Address" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800" />
+          </div>
+          <input id="cv-address" type="text" placeholder="City / District, Assam" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800" />
+          <textarea id="cv-objective" rows="3" placeholder="Career Objective" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800"></textarea>
+
+          <div>
+            <div class="mb-1 flex items-center justify-between">
+              <span class="text-xs font-bold uppercase text-slate-500">Education</span>
+              <button id="cv-add-edu" type="button" class="inline-flex items-center gap-1 text-xs font-semibold text-blue-700 dark:text-blue-400">
+                <Plus class="h-3.5 w-3.5" /> Add
+              </button>
+            </div>
+            <div id="cv-edu-inputs" class="space-y-2">
+              <input type="text" class="cv-edu-row w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs dark:border-slate-700 dark:bg-slate-800" placeholder="e.g. B.A. / B.Sc. — Gauhati University (2025) — 72%" />
+            </div>
+          </div>
+
+          <textarea id="cv-experience" rows="2" placeholder="Work Experience / Internships (Optional)" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800"></textarea>
+          <input id="cv-skills" type="text" placeholder="Skills (comma-separated, e.g. MS Office, Tally, Assamese & English Typing)" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800" />
+          <input id="cv-languages" type="text" placeholder="Languages Known (e.g. Assamese, English, Hindi)" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800" />
+        </div>
+
+        <!-- Live A4 Preview -->
+        <div class="lg:col-span-7 print:w-full">
+          <div id="cv-sheet" class="rounded-xl border border-slate-200 bg-white p-6 text-slate-900 shadow-xs sm:p-8 print:border-0 print:shadow-none">
+            <header class="border-b-2 border-[#0F2342] pb-3">
+              <h3 id="prev-name" class="text-2xl font-extrabold text-[#0F2342]">Your Full Name</h3>
+              <p id="prev-contact" class="mt-1 text-xs text-slate-600">Phone &bull; Email &bull; District, Assam</p>
+            </header>
+
+            <div class="mt-4 space-y-4 text-sm">
+              <div>
+                <h4 class="text-xs font-bold uppercase tracking-wider text-[#0F2342]">Career Objective</h4>
+                <p id="prev-objective" class="mt-1 text-xs leading-relaxed text-slate-700">
+                  Seeking a responsible position where I can apply my academic foundation and technical skills effectively.
+                </p>
+              </div>
+
+              <div>
+                <h4 class="text-xs font-bold uppercase tracking-wider text-[#0F2342]">Educational Qualification</h4>
+                <ul id="prev-edu" class="mt-1 list-disc space-y-1 pl-5 text-xs text-slate-700">
+                  <li>Add your qualifications on the left panel</li>
+                </ul>
+              </div>
+
+              <div id="prev-exp-wrap">
+                <h4 class="text-xs font-bold uppercase tracking-wider text-[#0F2342]">Experience</h4>
+                <p id="prev-experience" class="mt-1 text-xs leading-relaxed text-slate-700"></p>
+              </div>
+
+              <div>
+                <h4 class="text-xs font-bold uppercase tracking-wider text-[#0F2342]">Skills</h4>
+                <p id="prev-skills" class="mt-1 text-xs text-slate-700">MS Office, Computer Proficiency</p>
+              </div>
+
+              <div>
+                <h4 class="text-xs font-bold uppercase tracking-wider text-[#0F2342]">Languages Known</h4>
+                <p id="prev-languages" class="mt-1 text-xs text-slate-700">Assamese, English, Hindi</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</BaseLayout>
+
+<script is:inline>
+  (function () {
+    // --- TAB SWITCHING ---
+    const tabs = document.querySelectorAll('.tool-tab');
+    const panels = document.querySelectorAll('.tool-panel');
+
+    function activateTab(id) {
+      tabs.forEach((btn) => {
+        const active = btn.getAttribute('data-tool-tab') === id;
+        btn.setAttribute('aria-selected', String(active));
+        btn.className = active
+          ? 'tool-tab inline-flex items-center gap-2 rounded-xl px-3.5 py-2.5 text-xs font-semibold transition-colors sm:text-sm bg-[#0F2342] text-white dark:bg-blue-600'
+          : 'tool-tab inline-flex items-center gap-2 rounded-xl px-3.5 py-2.5 text-xs font-semibold transition-colors sm:text-sm text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800';
+      });
+      panels.forEach((p) => {
+        p.classList.toggle('hidden', p.getAttribute('data-tool-panel') !== id);
+      });
+      try {
+        history.replaceState(null, '', '#' + id);
+      } catch (e) {}
+    }
+
+    tabs.forEach((btn) => {
+      btn.addEventListener('click', () => activateTab(btn.getAttribute('data-tool-tab')));
+    });
+
+    const hash = window.location.hash.replace('#', '');
+    if (hash && document.querySelector(`[data-tool-tab="${hash}"]`)) {
+      activateTab(hash);
+    }
+
+    function downloadBlob(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function loadImageFile(file) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        const url = URL.createObjectURL(file);
+        img.onload = () => {
+          URL.revokeObjectURL(url);
+          resolve(img);
+        };
+        img.onerror = (err) => {
+          URL.revokeObjectURL(url);
+          reject(err);
+        };
+        img.src = url;
+      });
+    }
+
+    // --- 1. AGE CALCULATOR ---
+    const dobInput = document.getElementById('age-dob');
+    const cutoffInput = document.getElementById('age-cutoff');
+    const ageResult = document.getElementById('age-result');
+    const ageMain = document.getElementById('age-main-text');
+    const ageExtra = document.getElementById('age-extra-text');
+
+    if (cutoffInput) {
+      cutoffInput.value = new Date().toISOString().slice(0, 10);
+    }
+
+    function calcAge() {
+      if (!dobInput?.value || !cutoffInput?.value) return;
+      const dob = new Date(dobInput.value + 'T00:00:00');
+      const end = new Date(cutoffInput.value + 'T00:00:00');
+      if (end < dob) {
+        ageResult?.classList.remove('hidden');
+        if (ageMain) ageMain.textContent = 'Cutoff date must be after Date of Birth';
+        if (ageExtra) ageExtra.textContent = '';
+        return;
+      }
+      let years = end.getFullYear() - dob.getFullYear();
+      let months = end.getMonth() - dob.getMonth();
+      let days = end.getDate() - dob.getDate();
+
+      if (days < 0) {
+        const prevMonth = new Date(end.getFullYear(), end.getMonth(), 0);
+        days += prevMonth.getDate();
+        months--;
+      }
+      if (months < 0) {
+        months += 12;
+        years--;
+      }
+      const totalDays = Math.floor((end - dob) / (1000 * 60 * 60 * 24));
+      ageResult?.classList.remove('hidden');
+      if (ageMain) ageMain.textContent = `${years} Years, ${months} Months, ${days} Days`;
+      if (ageExtra) ageExtra.textContent = `Total: ${years * 12 + months} months • ${totalDays.toLocaleString()} days`;
+    }
+
+    dobInput?.addEventListener('change', calcAge);
+    cutoffInput?.addEventListener('change', calcAge);
+    document.querySelectorAll('.cutoff-preset').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const val = btn.getAttribute('data-cutoff-preset');
+        if (cutoffInput) {
+          cutoffInput.value = val === 'today' ? new Date().toISOString().slice(0, 10) : val;
+          calcAge();
+        }
+      });
+    });
+
+    // --- 2. PHOTO & SIGNATURE RESIZER ---
+    const resizeFile = document.getElementById('resize-file');
+    const resizeW = document.getElementById('resize-w');
+    const resizeH = document.getElementById('resize-h');
+    const resizeFmt = document.getElementById('resize-format');
+    const resizeBtn = document.getElementById('resize-btn');
+    const resizeCanvas = document.getElementById('resize-canvas');
+    const resizeInfo = document.getElementById('resize-info');
+    let loadedResizeImg = null;
+
+    function drawResized() {
+      if (!loadedResizeImg || !resizeCanvas) return;
+      const w = Math.max(10, Number(resizeW?.value) || 200);
+      const h = Math.max(10, Number(resizeH?.value) || 230);
+      resizeCanvas.width = w;
+      resizeCanvas.height = h;
+      const ctx = resizeCanvas.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, w, h);
+      ctx.drawImage(loadedResizeImg, 0, 0, w, h);
+      if (resizeInfo) resizeInfo.textContent = `Output dimensions: ${w} × ${h} px`;
+    }
+
+    resizeFile?.addEventListener('change', async (e) => {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      loadedResizeImg = await loadImageFile(f);
+      drawResized();
+    });
+    [resizeW, resizeH].forEach((el) => el?.addEventListener('input', drawResized));
+    document.querySelectorAll('.resize-preset').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (resizeW) resizeW.value = btn.getAttribute('data-rw');
+        if (resizeH) resizeH.value = btn.getAttribute('data-rh');
+        drawResized();
+      });
+    });
+    resizeBtn?.addEventListener('click', () => {
+      if (!loadedResizeImg || !resizeCanvas) return alert('Please select an image first.');
+      drawResized();
+      const fmt = resizeFmt?.value || 'image/jpeg';
+      const ext = fmt === 'image/png' ? 'png' : 'jpg';
+      resizeCanvas.toBlob((blob) => blob && downloadBlob(blob, `resized-axom-career.${ext}`), fmt, 0.92);
+    });
+
+    // --- 3. IMAGE COMPRESSOR ---
+    const compFile = document.getElementById('comp-file');
+    const compKb = document.getElementById('comp-kb');
+    const compBtn = document.getElementById('comp-btn');
+    const compPreview = document.getElementById('comp-preview');
+    const compInfo = document.getElementById('comp-info');
+
+    document.querySelectorAll('.comp-preset').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (compKb) compKb.value = btn.getAttribute('data-kb');
+      });
+    });
+
+    compBtn?.addEventListener('click', async () => {
+      const f = compFile?.files?.[0];
+      if (!f) return alert('Please select an image first.');
+      const targetBytes = Math.max(5, Number(compKb?.value) || 50) * 1024;
+      const img = await loadImageFile(f);
+      const canvas = document.createElement('canvas');
+      let scale = 1;
+      let bestBlob = null;
+
+      for (let attempt = 0; attempt < 4; attempt++) {
+        canvas.width = Math.max(50, Math.round(img.width * scale));
+        canvas.height = Math.max(50, Math.round(img.height * scale));
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+        let low = 0.08, high = 0.95;
+        for (let i = 0; i < 8; i++) {
+          const mid = (low + high) / 2;
+          const b = await new Promise((res) => canvas.toBlob(res, 'image/jpeg', mid));
+          if (!b) break;
+          if (b.size <= targetBytes) {
+            bestBlob = b;
+            low = mid;
+          } else {
+            high = mid;
+          }
+        }
+        if (bestBlob && bestBlob.size <= targetBytes) break;
+        scale *= 0.72;
+      }
+
+      if (!bestBlob) {
+        bestBlob = await new Promise((res) => canvas.toBlob(res, 'image/jpeg', 0.1));
+      }
+
+      if (bestBlob && compPreview && compInfo) {
+        compPreview.src = URL.createObjectURL(bestBlob);
+        compPreview.classList.remove('hidden');
+        compInfo.textContent = `Original: ${(f.size / 1024).toFixed(1)} KB → Compressed: ${(bestBlob.size / 1024).toFixed(1)} KB`;
+        downloadBlob(bestBlob, 'compressed-axom-career.jpg');
+      }
+    });
+
+    // --- 4. IMAGE COMBINER ---
+    const combFiles = document.getElementById('comb-files');
+    const combDir = document.getElementById('comb-dir');
+    const combGap = document.getElementById('comb-gap');
+    const combBtn = document.getElementById('comb-btn');
+    const combCanvas = document.getElementById('comb-canvas');
+    const combInfo = document.getElementById('comb-info');
+
+    async function renderCombined(download) {
+      const files = Array.from(combFiles?.files || []);
+      if (files.length < 2) {
+        if (download) alert('Please select at least 2 images to combine.');
+        return;
+      }
+      const imgs = await Promise.all(files.map(loadImageFile));
+      const gap = Math.max(0, Number(combGap?.value) || 0);
+      const horiz = combDir?.value === 'horizontal';
+
+      const w = horiz
+        ? imgs.reduce((s, im) => s + im.width, 0) + gap * (imgs.length - 1)
+        : Math.max(...imgs.map((im) => im.width));
+      const h = horiz
+        ? Math.max(...imgs.map((im) => im.height))
+        : imgs.reduce((s, im) => s + im.height, 0) + gap * (imgs.length - 1);
+
+      combCanvas.width = w;
+      combCanvas.height = h;
+      const ctx = combCanvas.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, w, h);
+
+      let offset = 0;
+      imgs.forEach((im) => {
+        if (horiz) {
+          ctx.drawImage(im, offset, 0);
+          offset += im.width + gap;
+        } else {
+          ctx.drawImage(im, 0, offset);
+          offset += im.height + gap;
+        }
+      });
+
+      if (combInfo) combInfo.textContent = `Merged ${imgs.length} images (${w} × ${h} px)`;
+      if (download) {
+        combCanvas.toBlob((b) => b && downloadBlob(b, 'combined-axom-career.jpg'), 'image/jpeg', 0.92);
+      }
+    }
+
+    combFiles?.addEventListener('change', () => renderCombined(false));
+    combDir?.addEventListener('change', () => renderCombined(false));
+    combGap?.addEventListener('input', () => renderCombined(false));
+    combBtn?.addEventListener('click', () => renderCombined(true));
+
+    // --- 5. IMAGE TO PDF (Pure JS JPEG-in-PDF 1.4) ---
+    const pdfFiles = document.getElementById('pdf-files');
+    const pdfList = document.getElementById('pdf-list');
+    const pdfBtn = document.getElementById('pdf-btn');
+
+    pdfFiles?.addEventListener('change', () => {
+      const files = Array.from(pdfFiles.files || []);
+      if (pdfList) {
+        pdfList.textContent = files.length
+          ? `Selected ${files.length} image(s): ${files.map((f) => f.name).join(', ')}`
+          : '';
+      }
+    });
+
+    pdfBtn?.addEventListener('click', async () => {
+      const files = Array.from(pdfFiles?.files || []);
+      if (!files.length) return alert('Please select at least one image.');
+
+      const pages = [];
+      for (const f of files) {
+        const img = await loadImageFile(f);
+        const c = document.createElement('canvas');
+        c.width = img.width;
+        c.height = img.height;
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, c.width, c.height);
+        ctx.drawImage(img, 0, 0);
+        const blob = await new Promise((res) => c.toBlob(res, 'image/jpeg', 0.9));
+        const bytes = new Uint8Array(await blob.arrayBuffer());
+        pages.push({ w: img.width, h: img.height, jpeg: bytes });
+      }
+
+      // Build valid PDF 1.4 with A4 pages (595.28 x 841.89 pt)
+      const enc = new TextEncoder();
+      const chunks = [];
+      const offsets = [0];
+      let byteLen = 0;
+
+      function pushStr(s) {
+        const b = enc.encode(s);
+        chunks.push(b);
+        byteLen += b.length;
+      }
+      function pushBytes(b) {
+        chunks.push(b);
+        byteLen += b.length;
+      }
+
+      pushStr('%PDF-1.4\n');
+      const pageObjIds = [];
+      let nextId = 3;
+
+      // 1: Catalog, 2: Pages (reserved)
+      offsets[1] = 0;
+      offsets[2] = 0;
+
+      const pageEntries = [];
+      for (const p of pages) {
+        const imgId = nextId++;
+        const contentId = nextId++;
+        const pageId = nextId++;
+        pageObjIds.push(pageId);
+
+        const pw = 595.28, ph = 841.89, margin = 24;
+        const maxW = pw - margin * 2, maxH = ph - margin * 2;
+        const ratio = Math.min(maxW / p.w, maxH / p.h);
+        const dw = p.w * ratio, dh = p.h * ratio;
+        const dx = (pw - dw) / 2, dy = (ph - dh) / 2;
+
+        const stream = `q\n${dw.toFixed(2)} 0 0 ${dh.toFixed(2)} ${dx.toFixed(2)} ${dy.toFixed(2)} cm\n/Im0 Do\nQ\n`;
+        pageEntries.push({ imgId, contentId, pageId, p, stream });
+      }
+
+      offsets[1] = byteLen;
+      pushStr('1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
+
+      offsets[2] = byteLen;
+      pushStr(`2 0 obj\n<< /Type /Pages /Kids [${pageObjIds.map((id) => id + ' 0 R').join(' ')}] /Count ${pageObjIds.length} >>\nendobj\n`);
+
+      for (const e of pageEntries) {
+        offsets[e.imgId] = byteLen;
+        pushStr(`${e.imgId} 0 obj\n<< /Type /XObject /Subtype /Image /Width ${e.p.w} /Height ${e.p.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${e.p.jpeg.length} >>\nstream\n`);
+        pushBytes(e.p.jpeg);
+        pushStr('\nendstream\nendobj\n');
+
+        offsets[e.contentId] = byteLen;
+        pushStr(`${e.contentId} 0 obj\n<< /Length ${e.stream.length} >>\nstream\n${e.stream}endstream\nendobj\n`);
+
+        offsets[e.pageId] = byteLen;
+        pushStr(`${e.pageId} 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /XObject << /Im0 ${e.imgId} 0 R >> >> /Contents ${e.contentId} 0 R >>\nendobj\n`);
+      }
+
+      const xrefStart = byteLen;
+      pushStr(`xref\n0 ${nextId}\n0000000000 65535 f \n`);
+      for (let i = 1; i < nextId; i++) {
+        pushStr(String(offsets[i]).padStart(10, '0') + ' 00000 n \n');
+      }
+      pushStr(`trailer\n<< /Size ${nextId} /Root 1 0 R >>\nstartxref\n${xrefStart}\n%%EOF`);
+
+      downloadBlob(new Blob(chunks, { type: 'application/pdf' }), 'documents-axom-career.pdf');
+    });
+
+    // --- 6. RESUME / CV MAKER ---
+    const cvName = document.getElementById('cv-name');
+    const cvPhone = document.getElementById('cv-phone');
+    const cvEmail = document.getElementById('cv-email');
+    const cvAddress = document.getElementById('cv-address');
+    const cvObj = document.getElementById('cv-objective');
+    const cvExp = document.getElementById('cv-experience');
+    const cvSkills = document.getElementById('cv-skills');
+    const cvLang = document.getElementById('cv-languages');
+    const cvEduWrap = document.getElementById('cv-edu-inputs');
+    const cvAddEdu = document.getElementById('cv-add-edu');
+    const cvPrint = document.getElementById('cv-print-btn');
+
+    function syncCV() {
+      const pName = document.getElementById('prev-name');
+      const pContact = document.getElementById('prev-contact');
+      const pObj = document.getElementById('prev-objective');
+      const pEdu = document.getElementById('prev-edu');
+      const pExp = document.getElementById('prev-experience');
+      const pExpWrap = document.getElementById('prev-exp-wrap');
+      const pSkills = document.getElementById('prev-skills');
+      const pLang = document.getElementById('prev-languages');
+
+      if (pName) pName.textContent = cvName?.value.trim() || 'Your Full Name';
+      const contactParts = [cvPhone?.value.trim(), cvEmail?.value.trim(), cvAddress?.value.trim()].filter(Boolean);
+      if (pContact) pContact.textContent = contactParts.length ? contactParts.join(' • ') : 'Phone • Email • District, Assam';
+      if (pObj && cvObj?.value.trim()) pObj.textContent = cvObj.value.trim();
+
+      const eduVals = Array.from(document.querySelectorAll('.cv-edu-row'))
+        .map((i) => i.value.trim())
+        .filter(Boolean);
+      if (pEdu) {
+        pEdu.innerHTML = '';
+        (eduVals.length ? eduVals : ['Add your qualifications on the left panel']).forEach((txt) => {
+          const li = document.createElement('li');
+          li.textContent = txt;
+          pEdu.appendChild(li);
+        });
+      }
+
+      if (pExp && pExpWrap) {
+        const expText = cvExp?.value.trim() || '';
+        pExp.textContent = expText;
+        pExpWrap.classList.toggle('hidden', !expText);
+      }
+      if (pSkills && cvSkills?.value.trim()) pSkills.textContent = cvSkills.value.trim();
+      if (pLang && cvLang?.value.trim()) pLang.textContent = cvLang.value.trim();
+    }
+
+    [cvName, cvPhone, cvEmail, cvAddress, cvObj, cvExp, cvSkills, cvLang].forEach((el) =>
+      el?.addEventListener('input', syncCV)
+    );
+    cvEduWrap?.addEventListener('input', syncCV);
+    cvAddEdu?.addEventListener('click', () => {
+      const inp = document.createElement('input');
+      inp.type = 'text';
+      inp.className = 'cv-edu-row w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs dark:border-slate-700 dark:bg-slate-800';
+      inp.placeholder = 'e.g. HS (10+2) — AHSEC (2022) — 78%';
+      cvEduWrap?.appendChild(inp);
+    });
+    cvPrint?.addEventListener('click', () => window.print());
+    syncCV();
+  })();
+</script>
