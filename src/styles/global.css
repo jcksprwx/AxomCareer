@@ -260,3 +260,33 @@ html:not(.dark)[data-color-theme]:not([data-color-theme='navy']) .bg-blue-50 {
 html[data-color-theme]:not([data-color-theme='navy']) .bg-teal-600 {
   background-color: var(--theme-accent) !important;
 }
+
+/* Smooth Dark / Light Mode Transition Animation */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+html.theme-transitioning,
+html.theme-transitioning * {
+  transition:
+    background-color 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    color 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.35s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+
+@keyframes theme-icon-pop {
+  0% {
+    transform: rotate(-45deg) scale(0.75);
+    opacity: 0.4;
+  }
+  100% {
+    transform: rotate(0deg) scale(1);
+    opacity: 1;
+  }
+}
+
+.theme-icon-animate {
+  animation: theme-icon-pop 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
