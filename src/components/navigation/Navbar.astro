@@ -249,9 +249,27 @@ function isActive(href: string): boolean {
       { passive: true }
     );
 
-    // Theme toggle with smooth circular ripple / transition animation
+    // Theme toggle with smooth Sunrise & Moonrise horizon transition
     if (themeToggle) {
-      themeToggle.addEventListener('click', (e) => {
+      function spawnCelestialOrb(toDark) {
+        const orb = document.createElement('div');
+        orb.setAttribute('aria-hidden', 'true');
+        orb.className = 'celestial-orb-rise pointer-events-none fixed bottom-6 left-1/2 z-[9999] flex h-20 w-20 items-center justify-center rounded-full shadow-2xl';
+        if (toDark) {
+          orb.style.background = 'radial-gradient(circle at 35% 35%, #E0E7FF, #6366F1 60%, #1E1B4B)';
+          orb.style.boxShadow = '0 0 45px 14px rgba(99, 102, 241, 0.45)';
+          orb.innerHTML = `<svg viewBox="0 0 48 48" class="h-11 w-11 text-white" fill="none"><path d="M31 12.5A12.5 12.5 0 1 0 35.5 31 10 10 0 0 1 31 12.5Z" fill="currentColor"/><circle cx="34" cy="14" r="1.5" fill="#FDE68A"/><circle cx="38" cy="20" r="1" fill="#FDE68A"/></svg>`;
+        } else {
+          orb.style.background = 'radial-gradient(circle at 35% 35%, #FEF08A, #F59E0B 65%, #EA580C)';
+          orb.style.boxShadow = '0 0 55px 18px rgba(251, 191, 36, 0.55)';
+          orb.innerHTML = `<svg viewBox="0 0 48 48" class="h-11 w-11 text-amber-950" fill="none"><circle cx="24" cy="24" r="9" fill="#FFFBEB"/><path d="M24 6v5M24 37v5M6 24h5M37 24h5M11.3 11.3l3.5 3.5M33.2 33.2l3.5 3.5M36.7 11.3l-3.5 3.5M14.8 33.2l-3.5 3.5" stroke="#FFFBEB" stroke-width="2.5" stroke-linecap="round"/></svg>`;
+        }
+        document.body.appendChild(orb);
+        setTimeout(() => orb.remove(), 750);
+      }
+
+      themeToggle.addEventListener('click', () => {
+        const willBeDark = !document.documentElement.classList.contains('dark');
         const applyToggle = () => {
           const isDark = document.documentElement.classList.toggle('dark');
           try {
@@ -271,27 +289,21 @@ function isActive(href: string): boolean {
           return;
         }
 
-        if (typeof document.startViewTransition === 'function') {
-          const rect = themeToggle.getBoundingClientRect();
-          const x = e.clientX || rect.left + rect.width / 2;
-          const y = e.clientY || rect.top + rect.height / 2;
-          const endRadius = Math.hypot(
-            Math.max(x, window.innerWidth - x),
-            Math.max(y, window.innerHeight - y)
-          );
+        spawnCelestialOrb(willBeDark);
 
+        if (typeof document.startViewTransition === 'function') {
           const transition = document.startViewTransition(() => applyToggle());
           transition.ready.then(() => {
             document.documentElement.animate(
               {
                 clipPath: [
-                  `circle(0px at ${x}px ${y}px)`,
-                  `circle(${endRadius}px at ${x}px ${y}px)`,
+                  'circle(0% at 50% 108%)',
+                  'circle(155% at 50% 108%)',
                 ],
               },
               {
-                duration: 420,
-                easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+                duration: 620,
+                easing: 'cubic-bezier(0.16, 1, 0.3, 1)',
                 pseudoElement: '::view-transition-new(root)',
               }
             );
@@ -299,7 +311,7 @@ function isActive(href: string): boolean {
         } else {
           document.documentElement.classList.add('theme-transitioning');
           applyToggle();
-          setTimeout(() => document.documentElement.classList.remove('theme-transitioning'), 380);
+          setTimeout(() => document.documentElement.classList.remove('theme-transitioning'), 450);
         }
       });
     }
