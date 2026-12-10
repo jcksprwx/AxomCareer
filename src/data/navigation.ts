@@ -5,6 +5,7 @@ export interface NavItem {
 
 export const PRIMARY_NAV: NavItem[] = [
   { label: 'Home', href: '/' },
+  { label: 'Tools', href: '/tools/' },
   { label: 'Latest Jobs', href: '/jobs/' },
   { label: 'Assam Jobs', href: '/assam-government-jobs/' },
   { label: 'Central Jobs', href: '/central-government-jobs/' },
@@ -16,7 +17,6 @@ export const PRIMARY_NAV: NavItem[] = [
 ];
 
 export const MORE_NAV: NavItem[] = [
-  { label: 'Candidate Tools', href: '/tools/' },
   { label: 'Private Jobs', href: '/private-jobs/' },
   { label: 'Northeast Jobs', href: '/northeast-jobs/' },
   { label: 'Exam Syllabus', href: '/syllabus/' },
