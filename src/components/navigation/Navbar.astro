@@ -254,18 +254,18 @@ function isActive(href: string): boolean {
       function spawnCelestialOrb(toDark) {
         const orb = document.createElement('div');
         orb.setAttribute('aria-hidden', 'true');
-        orb.className = 'celestial-orb-rise pointer-events-none fixed bottom-6 left-1/2 z-[9999] flex h-20 w-20 items-center justify-center rounded-full shadow-2xl';
+        orb.className = 'celestial-orb-rise pointer-events-none fixed bottom-8 left-1/2 z-[9999] flex h-24 w-24 items-center justify-center rounded-full';
         if (toDark) {
-          orb.style.background = 'radial-gradient(circle at 35% 35%, #E0E7FF, #6366F1 60%, #1E1B4B)';
-          orb.style.boxShadow = '0 0 45px 14px rgba(99, 102, 241, 0.45)';
-          orb.innerHTML = `<svg viewBox="0 0 48 48" class="h-11 w-11 text-white" fill="none"><path d="M31 12.5A12.5 12.5 0 1 0 35.5 31 10 10 0 0 1 31 12.5Z" fill="currentColor"/><circle cx="34" cy="14" r="1.5" fill="#FDE68A"/><circle cx="38" cy="20" r="1" fill="#FDE68A"/></svg>`;
+          orb.style.background = 'radial-gradient(circle at 40% 35%, rgba(165, 180, 252, 0.35), rgba(49, 46, 129, 0.85) 65%, rgba(15, 23, 42, 0.95))';
+          orb.style.boxShadow = '0 0 60px 20px rgba(99, 102, 241, 0.4), inset 0 0 18px rgba(224, 231, 255, 0.35)';
+          orb.innerHTML = `<svg viewBox="0 0 64 64" class="h-16 w-16" fill="none"><defs><linearGradient id="moonGrad" x1="16" y1="12" x2="48" y2="52" gradientUnits="userSpaceOnUse"><stop stop-color="#F8FAFC"/><stop offset="1" stop-color="#C7D2FE"/></linearGradient></defs><path d="M38.5 13.5A17.5 17.5 0 1 0 49.5 41.2 14 14 0 0 1 38.5 13.5Z" fill="url(#moonGrad)"/><path d="M46 14L47.3 17.7L51 19L47.3 20.3L46 24L44.7 20.3L41 19L44.7 17.7L46 14Z" fill="#FDE68A"/><path d="M53 28L53.8 30.2L56 31L53.8 31.8L53 34L52.2 31.8L50 31L52.2 30.2L53 28Z" fill="#E0E7FF"/><circle cx="17" cy="20" r="1.4" fill="#FDE68A" opacity="0.9"/></svg>`;
         } else {
-          orb.style.background = 'radial-gradient(circle at 35% 35%, #FEF08A, #F59E0B 65%, #EA580C)';
-          orb.style.boxShadow = '0 0 55px 18px rgba(251, 191, 36, 0.55)';
-          orb.innerHTML = `<svg viewBox="0 0 48 48" class="h-11 w-11 text-amber-950" fill="none"><circle cx="24" cy="24" r="9" fill="#FFFBEB"/><path d="M24 6v5M24 37v5M6 24h5M37 24h5M11.3 11.3l3.5 3.5M33.2 33.2l3.5 3.5M36.7 11.3l-3.5 3.5M14.8 33.2l-3.5 3.5" stroke="#FFFBEB" stroke-width="2.5" stroke-linecap="round"/></svg>`;
+          orb.style.background = 'radial-gradient(circle at 50% 50%, rgba(254, 240, 138, 0.5), rgba(245, 158, 11, 0.3) 65%, rgba(234, 88, 12, 0.08))';
+          orb.style.boxShadow = '0 0 70px 24px rgba(251, 191, 36, 0.5)';
+          orb.innerHTML = `<svg viewBox="0 0 64 64" class="h-16 w-16" fill="none"><defs><radialGradient id="sunCore" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#FFFBEB"/><stop offset="65%" stop-color="#FDE047"/><stop offset="100%" stop-color="#F97316"/></radialGradient></defs><circle cx="32" cy="32" r="22" stroke="#FDE047" stroke-opacity="0.45" stroke-width="2" stroke-dasharray="4 5"/><circle cx="32" cy="32" r="14" fill="url(#sunCore)"/><path d="M32 6V12M32 52V58M6 32H12M52 32H58M13.6 13.6L17.8 17.8M46.2 46.2L50.4 50.4M50.4 13.6L46.2 17.8M17.8 46.2L13.6 50.4" stroke="#FEF08A" stroke-width="2.5" stroke-linecap="round"/></svg>`;
         }
         document.body.appendChild(orb);
-        setTimeout(() => orb.remove(), 750);
+        setTimeout(() => orb.remove(), 1200);
       }
 
       themeToggle.addEventListener('click', () => {
@@ -302,7 +302,7 @@ function isActive(href: string): boolean {
                 ],
               },
               {
-                duration: 620,
+                duration: 1000,
                 easing: 'cubic-bezier(0.16, 1, 0.3, 1)',
                 pseudoElement: '::view-transition-new(root)',
               }
@@ -311,7 +311,7 @@ function isActive(href: string): boolean {
         } else {
           document.documentElement.classList.add('theme-transitioning');
           applyToggle();
-          setTimeout(() => document.documentElement.classList.remove('theme-transitioning'), 450);
+          setTimeout(() => document.documentElement.classList.remove('theme-transitioning'), 800);
         }
       });
     }

@@ -271,9 +271,9 @@ html[data-color-theme]:not([data-color-theme='navy']) .bg-teal-600 {
 html.theme-transitioning,
 html.theme-transitioning * {
   transition:
-    background-color 0.35s cubic-bezier(0.22, 1, 0.36, 1),
-    color 0.35s cubic-bezier(0.22, 1, 0.36, 1),
-    border-color 0.35s cubic-bezier(0.22, 1, 0.36, 1) !important;
+    background-color 0.75s cubic-bezier(0.22, 1, 0.36, 1),
+    color 0.75s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.75s cubic-bezier(0.22, 1, 0.36, 1) !important;
 }
 
 @keyframes theme-icon-pop {
@@ -288,27 +288,27 @@ html.theme-transitioning * {
 }
 
 .theme-icon-animate {
-  animation: theme-icon-pop 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+  animation: theme-icon-pop 0.65s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 @keyframes celestial-rise {
   0% {
-    transform: translate(-50%, 90px) scale(0.75);
+    transform: translate(-50%, 110px) scale(0.72);
     opacity: 0;
   }
-  30% {
+  25% {
     opacity: 1;
   }
   75% {
-    transform: translate(-50%, -45px) scale(1.04);
-    opacity: 0.95;
+    transform: translate(-50%, -55px) scale(1.06);
+    opacity: 0.96;
   }
   100% {
-    transform: translate(-50%, -75px) scale(0.95);
+    transform: translate(-50%, -90px) scale(0.96);
     opacity: 0;
   }
 }
 
 .celestial-orb-rise {
-  animation: celestial-rise 0.72s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: celestial-rise 1.15s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
