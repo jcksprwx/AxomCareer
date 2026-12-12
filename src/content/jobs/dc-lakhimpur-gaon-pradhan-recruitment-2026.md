@@ -8,8 +8,9 @@ districts:
 vacancies: 21
 qualification:
   - "Class 10 Pass"
+salary: "₹14,000/- per month"
 publishedAt: "2026-12-08"
-updatedAt: "2026-12-10"
+updatedAt: "2026-12-12"
 applicationStart: "2026-12-08"
 applicationEnd: "2026-12-22"
 status: "open"
@@ -52,7 +53,7 @@ description: "Office of the District Commissioner, Lakhimpur recruitment 2026 fo
 
 ## Recruitment Overview
 
-The **Office of the District Commissioner (DC), Lakhimpur, Assam** has invited offline applications from eligible candidates for **21 Gaon Pradhan** positions in Lakhimpur district.
+The **Office of the District Commissioner (DC), Lakhimpur, Assam** has invited offline applications from eligible candidates for **21 Gaon Pradhan** positions across North Lakhimpur and Dhakuakhana sub-divisions (covering North Lakhimpur, Narayanpur, Nowboisha, Bihpuria, Subansiri, and Dhakuakhana revenue circles).
 
 ## How to Apply
 
