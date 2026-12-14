@@ -36,6 +36,7 @@ const canonicalUrl = canonical ?? buildCanonicalUrl(Astro.url.pathname);
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonicalUrl} />
+    <link rel="sitemap" type="application/xml" title="Sitemap" href="/sitemap.xml" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="theme-color" content="#0F2342" />
     {noindex && <meta name="robots" content="noindex, nofollow" />}
