@@ -9,33 +9,79 @@ const breadcrumbs = [{ name: 'About Us', url: '/about/' }];
 
 <BaseLayout
   title={`About Us — ${SITE_CONFIG.name}`}
-  description={`Learn about ${SITE_CONFIG.name}, an independent career and educational information portal for Assam and Northeast India.`}
+  description={`Learn about ${SITE_CONFIG.name}, an independent career, recruitment, and student utility portal for Assam and Northeast India.`}
   schemas={[buildBreadcrumbSchema(breadcrumbs)]}
 >
   <article class="mx-auto max-w-4xl px-4 py-8 sm:px-6 lg:px-8">
     <Breadcrumbs items={breadcrumbs} />
     <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-slate-900 sm:p-8">
-      <h1 class="text-2xl font-extrabold text-[#0F2342] dark:text-white sm:text-3xl">
-        About {SITE_CONFIG.name}
-      </h1>
-      <div class="article-prose mt-5">
+      <div class="border-b border-slate-200 pb-4 dark:border-slate-800">
+        <h1 class="text-2xl font-extrabold text-[#0F2342] dark:text-white sm:text-3xl">
+          About {SITE_CONFIG.name}
+        </h1>
+        <p class="mt-1.5 text-sm text-slate-500 dark:text-slate-400">
+          {SITE_CONFIG.tagline}
+        </p>
+      </div>
+
+      <div class="article-prose mt-6">
         <p>
           <strong>{SITE_CONFIG.name}</strong> is an independent digital career, recruitment, and
-          educational information portal built to help students and job seekers across Assam and
-          Northeast India find clear, structured, and verifiable updates.
+          educational information portal built to help students, graduates, and job seekers across
+          Assam and Northeast India discover clear, structured, and verifiable opportunities in one
+          fast, distraction-free place.
         </p>
+
         <h2>What We Cover</h2>
         <ul>
-          <li>Assam State Government and Central Government recruitment notifications</li>
-          <li>District-wise employment opportunities across all 35 districts of Assam</li>
-          <li>Admit cards, examination results, and provisional/final answer keys</li>
-          <li>University admissions, scholarships, syllabi, and career guidance</li>
+          <li>
+            <strong>Assam &amp; Central Government Jobs:</strong> State department recruitments, APSC,
+            Assam Police, District Commissioner offices, colleges, and central agencies (SSC, RBI,
+            SIDBI, IOCL, Defence, and ICAR).
+          </li>
+          <li>
+            <strong>District-Wise Opportunities:</strong> Dedicated coverage across all{' '}
+            <a href="/districts/">35 districts of Assam</a> so candidates can quickly find local
+            notifications.
+          </li>
+          <li>
+            <strong>Exam Lifecycle Updates:</strong> Timely tracking for{' '}
+            <a href="/admit-cards/">Admit Cards</a>, <a href="/results/">Examination Results</a>, and{' '}
+            <a href="/answer-keys/">Answer Keys</a>.
+          </li>
+          <li>
+            <strong>Higher Education &amp; Support:</strong> <a href="/admissions/">Admissions</a>,{' '}
+            <a href="/scholarships/">Scholarships</a>, <a href="/syllabus/">Exam Syllabus</a>, and{' '}
+            <a href="/career-guidance/">Career Guidance</a>.
+          </li>
+          <li>
+            <strong>Free Candidate Tools:</strong> Browser-based <a href="/tools/">Candidate Tools</a>{' '}
+            including an Age Calculator, Photo &amp; Signature Resizer (with live crop), Image
+            Compressor, Image Combiner, Image to PDF converter, and Resume / CV Maker.
+          </li>
         </ul>
-        <h2>Our Editorial Principle</h2>
+
+        <h2>Editorial &amp; Verification Standards</h2>
         <p>
-          Every recruitment summary is designed to link directly to the official government or
-          institutional portal and official notification PDF. We do not charge candidates for
-          information, and we never process job applications directly on this website.
+          Every recruitment summary on {SITE_CONFIG.name} is written independently in a clean,
+          standardized format—highlighting vacancies, qualifications, age limits, important dates, and
+          step-by-step application instructions—and includes direct links to the official organization
+          website or official notification PDF. We never publish fabricated vacancies, and we clearly
+          display application status based on verified dates.
+        </p>
+
+        <h2>Independent Portal Notice</h2>
+        <p>
+          {SITE_CONFIG.disclaimer}
+        </p>
+
+        <h2>Get in Touch</h2>
+        <p>
+          Have a correction, official notification update, or feedback? Reach out through our{' '}
+          <a href="/contact/">Contact Us</a> page or email us at{' '}
+          <a href={`mailto:${SITE_CONFIG.email}`}>{SITE_CONFIG.email}</a>. You can also review our{' '}
+          <a href="/privacy-policy/">Privacy Policy</a>,{' '}
+          <a href="/terms/">Terms &amp; Conditions</a>, and <a href="/disclaimer/">Disclaimer</a>.
         </p>
       </div>
     </div>
