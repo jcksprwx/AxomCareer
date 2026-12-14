@@ -312,3 +312,67 @@ html.theme-transitioning * {
 .celestial-orb-rise {
   animation: celestial-rise 1.15s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
+
+/* Page Loader Animations */
+@keyframes loader-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes loader-spin-reverse {
+  to {
+    transform: rotate(-360deg);
+  }
+}
+
+@keyframes loader-float {
+  0%,
+  100% {
+    transform: translateY(0) scale(1);
+  }
+  50% {
+    transform: translateY(-4px) scale(1.03);
+  }
+}
+
+@keyframes loader-ambient {
+  0%,
+  100% {
+    transform: scale(0.92);
+    opacity: 0.55;
+  }
+  50% {
+    transform: scale(1.08);
+    opacity: 0.9;
+  }
+}
+
+@keyframes loader-bar-sweep {
+  0% {
+    transform: translateX(-110%);
+  }
+  100% {
+    transform: translateX(220%);
+  }
+}
+
+.loader-orbit-cw {
+  animation: loader-spin 2.4s linear infinite;
+}
+
+.loader-orbit-ccw {
+  animation: loader-spin-reverse 3.2s linear infinite;
+}
+
+.loader-logo-float {
+  animation: loader-float 2.2s ease-in-out infinite;
+}
+
+.loader-ambient-pulse {
+  animation: loader-ambient 2.6s ease-in-out infinite;
+}
+
+.loader-bar-sweep {
+  animation: loader-bar-sweep 1.25s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
