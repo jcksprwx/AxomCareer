@@ -1,0 +1,120 @@
+---
+// Stylish animated dual-ring custom cursor for fine-pointer desktop devices.
+// Automatically disables on touch devices, reduced-motion, and form inputs/canvases.
+---
+
+<div id="custom-cursor-layer" aria-hidden="true" class="pointer-events-none fixed inset-0 z-[120] hidden print:hidden">
+  <!-- Trailing outer ring -->
+  <div id="custom-cursor-ring" class="custom-cursor-ring"></div>
+  <!-- Instant inner core dot -->
+  <div id="custom-cursor-dot" class="custom-cursor-dot"></div>
+</div>
+
+<script is:inline>
+  (function () {
+    const finePointer = window.matchMedia('(pointer: fine)').matches && window.matchMedia('(hover: hover)').matches;
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!finePointer || reducedMotion) return;
+
+    const layer = document.getElementById('custom-cursor-layer');
+    const ring = document.getElementById('custom-cursor-ring');
+    const dot = document.getElementById('custom-cursor-dot');
+    if (!layer || !ring || !dot) return;
+
+    let mouseX = -100;
+    let mouseY = -100;
+    let ringX = -100;
+    let ringY = -100;
+    let activated = false;
+    let visible = false;
+    let rafId = 0;
+
+    const INTERACTIVE_SELECTOR = 'a, button, [role="button"], summary, label[for], .cursor-pointer';
+    const NATIVE_INPUT_SELECTOR = 'input, textarea, select, option, canvas, [contenteditable="true"], [data-no-custom-cursor]';
+
+    function setVisible(next) {
+      if (visible === next) return;
+      visible = next;
+      ring.style.opacity = next ? '1' : '0';
+      dot.style.opacity = next ? '1' : '0';
+    }
+
+    function animate() {
+      // Smooth spring-like lerp for outer ring
+      ringX += (mouseX - ringX) * 0.18;
+      ringY += (mouseY - ringY) * 0.18;
+
+      dot.style.transform = `translate3d(${mouseX}px, ${mouseY}px, 0) translate(-50%, -50%)`;
+      ring.style.transform = `translate3d(${ringX}px, ${ringY}px, 0) translate(-50%, -50%)`;
+
+      rafId = window.requestAnimationFrame(animate);
+    }
+
+    document.addEventListener(
+      'mousemove',
+      (e) => {
+        mouseX = e.clientX;
+        mouseY = e.clientY;
+
+        if (!activated) {
+          activated = true;
+          ringX = mouseX;
+          ringY = mouseY;
+          layer.classList.remove('hidden');
+          document.documentElement.classList.add('has-custom-cursor');
+          rafId = window.requestAnimationFrame(animate);
+        }
+
+        const target = e.target instanceof Element ? e.target : null;
+        if (target && target.closest(NATIVE_INPUT_SELECTOR)) {
+          setVisible(false);
+          document.documentElement.classList.remove('has-custom-cursor');
+          return;
+        }
+
+        document.documentElement.classList.add('has-custom-cursor');
+        setVisible(true);
+
+        if (target && target.closest(INTERACTIVE_SELECTOR)) {
+          ring.classList.add('is-hovering');
+          dot.classList.add('is-hovering');
+        } else {
+          ring.classList.remove('is-hovering');
+          dot.classList.remove('is-hovering');
+        }
+      },
+      { passive: true }
+    );
+
+    document.addEventListener('mousedown', (e) => {
+      if (!activated || !visible) return;
+      ring.classList.add('is-pressed');
+      dot.classList.add('is-pressed');
+
+      // Spawn subtle click ripple
+      const ripple = document.createElement('span');
+      ripple.className = 'custom-cursor-ripple';
+      ripple.style.left = `${e.clientX}px`;
+      ripple.style.top = `${e.clientY}px`;
+      layer.appendChild(ripple);
+      window.setTimeout(() => ripple.remove(), 480);
+    });
+
+    document.addEventListener('mouseup', () => {
+      ring.classList.remove('is-pressed');
+      dot.classList.remove('is-pressed');
+    });
+
+    document.addEventListener('mouseleave', () => {
+      setVisible(false);
+    });
+
+    window.addEventListener('blur', () => {
+      setVisible(false);
+    });
+
+    window.addEventListener('pagehide', () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
+    });
+  })();
+</script>
