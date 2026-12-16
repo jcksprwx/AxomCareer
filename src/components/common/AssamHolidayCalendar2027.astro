@@ -1,0 +1,322 @@
+---
+interface HolidayItem {
+  date: string; // YYYY-MM-DD
+  name: string;
+  type: 'gazetted' | 'half' | 'restricted';
+}
+
+const HOLIDAYS_2027: HolidayItem[] = [
+  // January
+  { date: '2027-01-01', name: "New Year's Day (RH)", type: 'restricted' },
+  { date: '2027-01-05', name: 'Rongker Karkli (RH)', type: 'restricted' },
+  { date: '2027-01-14', name: 'Uruka of Magh Bihu (RH)', type: 'restricted' },
+  { date: '2027-01-15', name: 'Magh Bihu & Tusu Puja', type: 'gazetted' },
+  { date: '2027-01-16', name: 'Magh Bihu & Tusu Puja', type: 'gazetted' },
+  { date: '2027-01-17', name: 'Silpi Divas (RH)', type: 'restricted' },
+  { date: '2027-01-23', name: "Netaji's Birthday", type: 'gazetted' },
+  { date: '2027-01-26', name: 'Republic Day / Gwthar Bathou San', type: 'gazetted' },
+  { date: '2027-01-27', name: 'Busu Dima Festival (RH)', type: 'restricted' },
+  // February
+  { date: '2027-02-16', name: 'Karbi-Dehal-Kachir Dom (RH)', type: 'restricted' },
+  { date: '2027-02-17', name: 'Ali Aye Ligang', type: 'gazetted' },
+  // March
+  { date: '2027-03-10', name: 'Id-Ul-Fitr (subject to lunar visibility)', type: 'gazetted' },
+  { date: '2027-03-22', name: 'Dol Jatra', type: 'gazetted' },
+  { date: '2027-03-26', name: 'Good Friday', type: 'gazetted' },
+  // April
+  { date: '2027-04-14', name: 'Bohag Bihu (Day 1)', type: 'gazetted' },
+  { date: '2027-04-15', name: 'Bohag Bihu (Day 2)', type: 'gazetted' },
+  { date: '2027-04-16', name: 'Bohag Bihu (Day 3)', type: 'gazetted' },
+  { date: '2027-04-19', name: 'Mahabir Jayanti (RH)', type: 'restricted' },
+  { date: '2027-04-21', name: 'Sati Sadhani Divas', type: 'gazetted' },
+  // May
+  { date: '2027-05-01', name: 'May Day', type: 'gazetted' },
+  { date: '2027-05-17', name: 'Id-ul-Zuha (Bakrid)', type: 'gazetted' },
+  { date: '2027-05-20', name: 'Buddha Purnima', type: 'gazetted' },
+  // June
+  { date: '2027-06-20', name: 'Death Anniversary of Bishnu Prasad Rabha (RH)', type: 'restricted' },
+  // August
+  { date: '2027-08-15', name: 'Independence Day', type: 'gazetted' },
+  { date: '2027-08-25', name: 'Janmashtami', type: 'gazetted' },
+  // October
+  { date: '2027-10-02', name: "Mahatma Gandhi's Birthday", type: 'gazetted' },
+  { date: '2027-10-07', name: 'Durga Puja (Saptami)', type: 'gazetted' },
+  { date: '2027-10-08', name: 'Durga Puja (Ashtami)', type: 'gazetted' },
+  { date: '2027-10-09', name: 'Durga Puja (Navami)', type: 'gazetted' },
+  { date: '2027-10-10', name: 'Vijoya Dashomi', type: 'gazetted' },
+  { date: '2027-10-15', name: 'Lakshmi Puja (Half Holiday from 1:00 PM)', type: 'half' },
+  { date: '2027-10-18', name: 'Kati Bihu', type: 'gazetted' },
+  { date: '2027-10-28', name: 'Kali Puja & Diwali', type: 'gazetted' },
+  // November
+  { date: '2027-11-04', name: 'Chhath Puja', type: 'gazetted' },
+  { date: '2027-11-14', name: "Guru Nanak's Birthday", type: 'gazetted' },
+  { date: '2027-11-24', name: 'Lachit Divas', type: 'gazetted' },
+  // December
+  { date: '2027-12-02', name: 'Asom Divas (Su-Ka-Pha Divas)', type: 'gazetted' },
+  { date: '2027-12-25', name: 'Christmas Day', type: 'gazetted' },
+];
+
+const holidayMap = new Map<string, HolidayItem>();
+for (const h of HOLIDAYS_2027) {
+  holidayMap.set(h.date, h);
+}
+
+const MONTHS = [
+  'January', 'February', 'March', 'April', 'May', 'June',
+  'July', 'August', 'September', 'October', 'November', 'December',
+];
+
+const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
+interface DayCell {
+  day: number | null;
+  iso: string;
+  isSunday: boolean;
+  isSecondOrFourthSat: boolean;
+  holiday?: HolidayItem;
+}
+
+const calendarMonths = MONTHS.map((monthName, monthIndex) => {
+  const firstDay = new Date(2027, monthIndex, 1).getDay();
+  const daysInMonth = new Date(2027, monthIndex + 1, 0).getDate();
+  const cells: DayCell[] = [];
+
+  for (let i = 0; i < firstDay; i++) {
+    cells.push({ day: null, iso: '', isSunday: false, isSecondOrFourthSat: false });
+  }
+
+  let satCount = 0;
+  const monthHolidays: Array<HolidayItem & { dayNum: number }> = [];
+
+  for (let d = 1; d <= daysInMonth; d++) {
+    const dow = (firstDay + d - 1) % 7;
+    const isSunday = dow === 0;
+    let isSecondOrFourthSat = false;
+    if (dow === 6) {
+      satCount += 1;
+      if (satCount === 2 || satCount === 4) isSecondOrFourthSat = true;
+    }
+    const mm = String(monthIndex + 1).padStart(2, '0');
+    const dd = String(d).padStart(2, '0');
+    const iso = `2027-${mm}-${dd}`;
+    const holiday = holidayMap.get(iso);
+    if (holiday) monthHolidays.push({ ...holiday, dayNum: d });
+    cells.push({ day: d, iso, isSunday, isSecondOrFourthSat, holiday });
+  }
+
+  return {
+    monthName,
+    monthIndex,
+    cells,
+    monthHolidays,
+  };
+});
+---
+
+<section class="my-6 rounded-2xl border border-slate-200 bg-slate-50/70 p-4 dark:border-slate-800 dark:bg-slate-950/60 sm:p-6">
+  <!-- Header & Filter Controls -->
+  <div class="flex flex-col gap-4 border-b border-slate-200 pb-4 dark:border-slate-800 sm:flex-row sm:items-center sm:justify-between">
+    <div>
+      <h2 class="text-lg font-extrabold text-[#0F2342] dark:text-white sm:text-xl">
+        Assam Government Holiday Calendar 2027
+      </h2>
+      <p class="mt-0.5 text-xs text-slate-600 dark:text-slate-400">
+        Click any highlighted date to inspect holiday details. Includes 2nd &amp; 4th Saturdays.
+      </p>
+    </div>
+
+    <div class="flex flex-wrap gap-1.5" id="holiday-filter-bar">
+      <button
+        type="button"
+        data-cal-filter="all"
+        class="cal-filter-btn rounded-lg border border-blue-600 bg-blue-600 px-2.5 py-1 text-xs font-semibold text-white transition-colors"
+      >
+        All
+      </button>
+      <button
+        type="button"
+        data-cal-filter="gazetted"
+        class="cal-filter-btn rounded-lg border border-emerald-300 bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-800 transition-colors hover:bg-emerald-100 dark:border-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300"
+      >
+        Gazetted
+      </button>
+      <button
+        type="button"
+        data-cal-filter="half"
+        class="cal-filter-btn rounded-lg border border-amber-300 bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-800 transition-colors hover:bg-amber-100 dark:border-amber-800 dark:bg-amber-950/60 dark:text-amber-300"
+      >
+        Half Holiday
+      </button>
+      <button
+        type="button"
+        data-cal-filter="restricted"
+        class="cal-filter-btn rounded-lg border border-indigo-300 bg-indigo-50 px-2.5 py-1 text-xs font-semibold text-indigo-800 transition-colors hover:bg-indigo-100 dark:border-indigo-800 dark:bg-indigo-950/60 dark:text-indigo-300"
+      >
+        Restricted (Sample)
+      </button>
+    </div>
+  </div>
+
+  <!-- Legend + Selected Holiday Inspector -->
+  <div class="mt-3 flex flex-wrap items-center justify-between gap-3">
+    <div class="flex flex-wrap items-center gap-3 text-[11px] font-medium text-slate-600 dark:text-slate-400">
+      <span class="inline-flex items-center gap-1.5">
+        <span class="h-2.5 w-2.5 rounded-full bg-emerald-500"></span> Gazetted
+      </span>
+      <span class="inline-flex items-center gap-1.5">
+        <span class="h-2.5 w-2.5 rounded-full bg-amber-500"></span> Half Holiday
+      </span>
+      <span class="inline-flex items-center gap-1.5">
+        <span class="h-2.5 w-2.5 rounded-full bg-indigo-500"></span> Restricted (RH)
+      </span>
+      <span class="inline-flex items-center gap-1.5">
+        <span class="h-2.5 w-2.5 rounded-full bg-sky-400"></span> 2nd / 4th Sat Off
+      </span>
+      <span class="inline-flex items-center gap-1.5">
+        <span class="h-2.5 w-2.5 rounded-full bg-rose-500"></span> Sunday
+      </span>
+    </div>
+
+    <div
+      id="selected-holiday-pill"
+      class="hidden rounded-lg border border-teal-200 bg-teal-50 px-3 py-1 text-xs font-semibold text-teal-900 dark:border-teal-800 dark:bg-teal-950/60 dark:text-teal-200"
+    ></div>
+  </div>
+
+  <!-- 12-Month Calendar Grid -->
+  <div class="mt-5 grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+    {
+      calendarMonths.map((m) => (
+        <div class="flex flex-col rounded-xl border border-slate-200 bg-white p-3.5 shadow-xs dark:border-slate-800 dark:bg-slate-900">
+          <div class="mb-2.5 flex items-center justify-between rounded-lg bg-[#0F2342] px-3 py-2 text-white dark:bg-slate-800">
+            <span class="text-sm font-bold">{m.monthName} 2027</span>
+            <span class="rounded-full bg-white/15 px-2 py-0.5 text-[10px] font-semibold">
+              {m.monthHolidays.length} {m.monthHolidays.length === 1 ? 'Holiday' : 'Holidays'}
+            </span>
+          </div>
+
+          <div class="grid grid-cols-7 gap-1 text-center text-[10px] font-bold uppercase tracking-wider text-slate-400">
+            {WEEKDAYS.map((wd, idx) => (
+              <div class={idx === 0 ? 'text-rose-500' : ''}>{wd}</div>
+            ))}
+          </div>
+
+          <div class="mt-1.5 grid grid-cols-7 gap-1 text-center text-xs">
+            {m.cells.map((cell) => {
+              if (!cell.day) return <div class="h-8" />;
+              const h = cell.holiday;
+              const type = h?.type ?? (cell.isSecondOrFourthSat ? 'sat-off' : cell.isSunday ? 'sunday' : 'workday');
+
+              let cellCls =
+                'flex h-8 w-full items-center justify-center rounded-lg font-medium transition-transform ';
+              if (h?.type === 'gazetted') {
+                cellCls +=
+                  'bg-emerald-500 text-white font-bold shadow-xs hover:scale-105 cursor-pointer';
+              } else if (h?.type === 'half') {
+                cellCls +=
+                  'bg-amber-400 text-slate-950 font-bold shadow-xs hover:scale-105 cursor-pointer';
+              } else if (h?.type === 'restricted') {
+                cellCls +=
+                  'bg-indigo-500 text-white font-bold shadow-xs hover:scale-105 cursor-pointer';
+              } else if (cell.isSecondOrFourthSat) {
+                cellCls +=
+                  'bg-sky-100 text-sky-800 font-semibold dark:bg-sky-950/60 dark:text-sky-300 cursor-pointer';
+              } else if (cell.isSunday) {
+                cellCls += 'text-rose-600 dark:text-rose-400 font-semibold';
+              } else {
+                cellCls += 'text-slate-700 dark:text-slate-300';
+              }
+
+              const label = h
+                ? `${cell.day} ${m.monthName} 2027 — ${h.name}`
+                : cell.isSecondOrFourthSat
+                  ? `${cell.day} ${m.monthName} 2027 — 2nd / 4th Saturday Holiday`
+                  : '';
+
+              return (
+                <button
+                  type="button"
+                  disabled={!label}
+                  data-cal-cell={type}
+                  data-holiday-label={label}
+                  title={label || undefined}
+                  class={cellCls}
+                >
+                  {cell.day}
+                </button>
+              );
+            })}
+          </div>
+
+          {m.monthHolidays.length > 0 && (
+            <ul class="mt-3 space-y-1 border-t border-slate-100 pt-2.5 text-[11px] dark:border-slate-800">
+              {m.monthHolidays.map((mh) => (
+                <li
+                  data-cal-list={mh.type}
+                  class="flex items-start gap-1.5 text-slate-700 dark:text-slate-300"
+                >
+                  <span
+                    class:list={[
+                      'mt-1 h-2 w-2 shrink-0 rounded-full',
+                      mh.type === 'gazetted'
+                        ? 'bg-emerald-500'
+                        : mh.type === 'half'
+                          ? 'bg-amber-500'
+                          : 'bg-indigo-500',
+                    ]}
+                  />
+                  <span>
+                    <strong class="font-semibold">{mh.dayNum} {m.monthName.slice(0, 3)}:</strong>{' '}
+                    {mh.name}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      ))
+    }
+  </div>
+</section>
+
+<script is:inline>
+  (function () {
+    const filterButtons = document.querySelectorAll('.cal-filter-btn');
+    const cells = document.querySelectorAll('[data-cal-cell]');
+    const listItems = document.querySelectorAll('[data-cal-list]');
+    const infoPill = document.getElementById('selected-holiday-pill');
+
+    filterButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const filter = btn.getAttribute('data-cal-filter') || 'all';
+        filterButtons.forEach((b) => b.classList.remove('ring-2', 'ring-offset-1', 'ring-blue-500'));
+        btn.classList.add('ring-2', 'ring-offset-1', 'ring-blue-500');
+
+        cells.forEach((cell) => {
+          const type = cell.getAttribute('data-cal-cell');
+          if (filter === 'all' || type === filter) {
+            cell.classList.remove('opacity-20');
+          } else {
+            cell.classList.add('opacity-20');
+          }
+        });
+
+        listItems.forEach((item) => {
+          const type = item.getAttribute('data-cal-list');
+          item.classList.toggle('hidden', filter !== 'all' && type !== filter);
+        });
+      });
+    });
+
+    if (infoPill) {
+      cells.forEach((cell) => {
+        const label = cell.getAttribute('data-holiday-label');
+        if (!label) return;
+        cell.addEventListener('click', () => {
+          infoPill.textContent = label;
+          infoPill.classList.remove('hidden');
+        });
+      });
+    }
+  })();
+</script>

@@ -1,6 +1,7 @@
 ---
 import { render } from 'astro:content';
 import NoticeDetailTemplate from '@/components/jobs/NoticeDetailTemplate.astro';
+import AssamHolidayCalendar2027 from '@/components/common/AssamHolidayCalendar2027.astro';
 import { getPublishedSyllabus } from '@/utils/content';
 
 export async function getStaticPaths() {
@@ -41,5 +42,6 @@ const sec = sectionMap[data.sectionType];
   extraMeta={data.examName ? [{ label: 'Exam / Topic', value: data.examName }] : []}
   faqs={data.faqs}
 >
+  {entry.id === 'assam-government-holiday-list-2027' && <AssamHolidayCalendar2027 />}
   <Content />
 </NoticeDetailTemplate>
