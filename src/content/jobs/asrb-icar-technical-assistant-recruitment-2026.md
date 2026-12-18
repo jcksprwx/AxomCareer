@@ -15,9 +15,9 @@ qualification:
   - "Engineering"
   - "Diploma"
 publishedAt: "2026-11-18"
-updatedAt: "2026-12-08"
+updatedAt: "2026-12-18"
 applicationStart: "2026-11-18"
-applicationEnd: "2026-12-17"
+applicationEnd: "2026-12-31"
 examDate: "February 2027 (Preliminary Exam)"
 status: "open"
 officialWebsite: "https://asrb.gov.in"
@@ -32,8 +32,8 @@ selectionProcess:
 importantDates:
   - label: "Online Application Start Date"
     date: "18 Nov 2026"
-  - label: "Last Date to Apply & Pay Fee"
-    date: "17 Dec 2026 (11:59 PM)"
+  - label: "Extended Last Date to Apply & Pay Fee"
+    date: "31 Dec 2026 (11:59 PM)"
   - label: "Application Correction Window"
     date: "18 Dec – 20 Dec 2026"
   - label: "Preliminary Examination"
@@ -53,7 +53,7 @@ requiredDocuments:
   - "Valid Government Photo ID (Aadhaar / Voter ID / PAN / Passport)"
 faqs:
   - question: "What is the last date to apply for ASRB ICAR Recruitment 2026?"
-    answer: "Online applications and fee payments are accepted until 17 December 2026 (11:59 PM)."
+    answer: "The last date for online registration and fee payment has been extended to 31 December 2026 (11:59 PM)."
   - question: "Can candidates apply for both Technical Assistant (T-3) and Senior Technical Assistant (T-4)?"
     answer: "Yes. Eligible candidates can apply for either a single post or both T-3 and T-4 posts by paying the applicable combined fee."
   - question: "When is the correction window open?"
@@ -69,7 +69,7 @@ tags:
   - "Graduate"
   - "Engineering"
   - "Diploma"
-description: "ASRB ICAR Centralized Combined Examination 2026 for 1,393 Technical Assistant (T-3) and Senior Technical Assistant (T-4) vacancies. Apply online at asrb.gov.in by 17 Dec 2026."
+description: "ASRB ICAR Centralized Combined Examination 2026 for 1,393 Technical Assistant (T-3) and Senior Technical Assistant (T-4) vacancies. Extended last date: 31 Dec 2026."
 ---
 
 ## Recruitment Overview
@@ -87,7 +87,7 @@ Vacancies span multiple functional groups including **Agriculture, Animal Scienc
 2. Download and read the complete **Centralized Combined Examination 2026 (F. No. 2(2)/2025-Exam)** notification to confirm your functional group eligibility.
 3. Complete online registration, choose your post preference (**T-3**, **T-4**, or **Both**), and select your examination centre.
 4. Upload scanned photograph, signature, and supporting academic/category details.
-5. Pay the applicable examination fee online and submit the form before **17 December 2026 (11:59 PM)**.
+5. Pay the applicable examination fee online and submit the form before the extended deadline of **31 December 2026 (11:59 PM)**.
 
 ## Important Instructions
 
