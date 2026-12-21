@@ -517,7 +517,7 @@ Return ONLY valid JSON with this structure (no markdown code fences):
   "howToApplyMarkdown": "1. Step one\\n2. Step two\\n3. Step three"
 }`;
 
-  const retryDelays = [3000, 8000, 16000];
+  const retryDelays = [3000, 6000, 12000, 20000, 30000];
   let lastError = null;
 
   for (const model of GEMINI_MODELS) {
@@ -593,7 +593,7 @@ async function main() {
   console.log(`Scanned ${catalog.length} existing posts across ${COLLECTIONS.length} collections.`);
 
   let feedRes = null;
-  for (let i = 0; i < 3; i++) {
+  for (let i = 0; i < 5; i++) {
     feedRes = await fetch(FEED_URL, {
       headers: { 'User-Agent': 'AxomCareerHub-DiscoveryBot/1.0' },
     });
