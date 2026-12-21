@@ -2,10 +2,10 @@ name: Auto-Discover & Publish Posts
 
 on:
   schedule:
-    # Runs 3 times daily: 09:00 AM IST (03:30 UTC), 02:00 PM IST (08:30 UTC), 06:00 PM IST (12:30 UTC)
-    - cron: '30 3 * * *'
-    - cron: '30 8 * * *'
-    - cron: '30 12 * * *'
+    # Runs 3 times daily off peak :00/:30 slots: 09:12 AM IST (03:42 UTC), 02:12 PM IST (08:42 UTC), 06:12 PM IST (12:42 UTC)
+    - cron: '42 3 * * *'
+    - cron: '42 8 * * *'
+    - cron: '42 12 * * *'
   workflow_dispatch:
     inputs:
       max_posts:
