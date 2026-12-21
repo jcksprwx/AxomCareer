@@ -208,9 +208,9 @@ const schemas = [buildWebsiteSchema(), buildOrganizationSchema()];
 
     <div id="home-jobs-grid" class="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
       {
-        jobs.map((job) => (
+        jobs.map((job, idx) => (
           <div
-            class="home-job-item"
+            class:list={['home-job-item', idx >= 15 && 'hidden']}
             data-title={job.data.title.toLowerCase()}
             data-org={job.data.organization.toLowerCase()}
             data-location={job.data.location.toLowerCase()}
@@ -223,6 +223,16 @@ const schemas = [buildWebsiteSchema(), buildOrganizationSchema()];
           </div>
         ))
       }
+    </div>
+
+    <div id="home-load-more-wrap" class:list={['mt-8 flex justify-center', jobs.length <= 15 && 'hidden']}>
+      <button
+        id="home-load-more-btn"
+        type="button"
+        class="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-6 py-2.5 text-sm font-semibold text-[#0F2342] shadow-xs transition-colors hover:border-blue-400 hover:bg-blue-50 hover:text-blue-700 dark:border-slate-700 dark:bg-slate-900 dark:text-white dark:hover:border-blue-500 dark:hover:bg-slate-800"
+      >
+        Load More Jobs ({Math.max(0, jobs.length - 15)} remaining)
+      </button>
     </div>
 
     <div
@@ -269,17 +279,21 @@ const schemas = [buildWebsiteSchema(), buildOrganizationSchema()];
     const grid = document.getElementById('home-jobs-grid');
     const emptyState = document.getElementById('home-jobs-empty');
     const resetBtn = document.getElementById('home-reset-filters');
+    const loadMoreWrap = document.getElementById('home-load-more-wrap');
+    const loadMoreBtn = document.getElementById('home-load-more-btn');
 
     if (!grid) return;
     const items = Array.from(grid.querySelectorAll('.home-job-item'));
+    const BATCH_SIZE = 15;
+    let visibleLimit = BATCH_SIZE;
 
-    function applyFilters() {
+    function applyFilters(resetLimit = false) {
+      if (resetLimit) visibleLimit = BATCH_SIZE;
+
       const q = (searchInput?.value || '').trim().toLowerCase();
       const cat = catSelect?.value || 'all';
       const qual = (qualSelect?.value || 'all').toLowerCase();
       const sort = sortSelect?.value || 'newest';
-
-      let visibleCount = 0;
 
       const sorted = [...items].sort((a, b) => {
         if (sort === 'closing') {
@@ -288,34 +302,47 @@ const schemas = [buildWebsiteSchema(), buildOrganizationSchema()];
         return Number(b.dataset.published) - Number(a.dataset.published);
       });
 
+      const matched = [];
       sorted.forEach((el) => {
         const hay = `${el.dataset.title} ${el.dataset.org} ${el.dataset.location}`;
         const matchesQ = !q || hay.includes(q);
         const matchesCat = cat === 'all' || el.dataset.category === cat;
         const matchesQual = qual === 'all' || (el.dataset.qualifications || '').includes(qual);
-
-        const show = matchesQ && matchesCat && matchesQual;
-        el.classList.toggle('hidden', !show);
-        if (show) visibleCount++;
+        const isMatch = matchesQ && matchesCat && matchesQual;
+        el.classList.add('hidden');
         grid.appendChild(el);
+        if (isMatch) matched.push(el);
       });
 
+      matched.slice(0, visibleLimit).forEach((el) => el.classList.remove('hidden'));
+
       if (emptyState) {
-        emptyState.classList.toggle('hidden', visibleCount > 0);
+        emptyState.classList.toggle('hidden', matched.length > 0);
+      }
+
+      const remaining = Math.max(0, matched.length - visibleLimit);
+      if (loadMoreWrap && loadMoreBtn) {
+        loadMoreWrap.classList.toggle('hidden', remaining === 0);
+        loadMoreBtn.textContent = `Load More Jobs (${remaining} remaining)`;
       }
     }
 
-    searchInput?.addEventListener('input', applyFilters);
-    catSelect?.addEventListener('change', applyFilters);
-    qualSelect?.addEventListener('change', applyFilters);
-    sortSelect?.addEventListener('change', applyFilters);
+    searchInput?.addEventListener('input', () => applyFilters(true));
+    catSelect?.addEventListener('change', () => applyFilters(true));
+    qualSelect?.addEventListener('change', () => applyFilters(true));
+    sortSelect?.addEventListener('change', () => applyFilters(true));
+
+    loadMoreBtn?.addEventListener('click', () => {
+      visibleLimit += BATCH_SIZE;
+      applyFilters(false);
+    });
 
     resetBtn?.addEventListener('click', () => {
       if (searchInput) searchInput.value = '';
       if (catSelect) catSelect.value = 'all';
       if (qualSelect) qualSelect.value = 'all';
       if (sortSelect) sortSelect.value = 'newest';
-      applyFilters();
+      applyFilters(true);
     });
   })();
 </script>
