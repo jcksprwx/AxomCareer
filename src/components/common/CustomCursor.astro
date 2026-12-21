@@ -124,12 +124,31 @@
       visible = next;
       ring.style.opacity = next ? '1' : '0';
       dot.style.opacity = next ? '1' : '0';
+      if (!next) {
+        document.documentElement.classList.remove('has-custom-cursor');
+      }
+    }
+
+    function startLoop() {
+      if (!rafId) {
+        rafId = window.requestAnimationFrame(animate);
+      }
+    }
+
+    function stopLoop() {
+      if (rafId) {
+        window.cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
     }
 
     function animate(now) {
+      rafId = 0;
+      if (document.hidden) return;
+
       // Smooth spring-like lerp for outer ring
-      ringX += (mouseX - ringX) * 0.2;
-      ringY += (mouseY - ringY) * 0.2;
+      ringX += (mouseX - ringX) * 0.24;
+      ringY += (mouseY - ringY) * 0.24;
 
       dot.style.transform = `translate3d(${mouseX}px, ${mouseY}px, 0) translate(-50%, -50%)`;
       ring.style.transform = `translate3d(${ringX}px, ${ringY}px, 0) translate(-50%, -50%)`;
@@ -180,68 +199,71 @@
         ctx.restore();
       }
 
-      rafId = window.requestAnimationFrame(animate);
+      if (visible || sparks.length > 0) {
+        startLoop();
+      }
     }
 
-    document.addEventListener(
-      'mousemove',
-      (e) => {
-        mouseX = e.clientX;
-        mouseY = e.clientY;
+    function handleMove(e) {
+      if (e.pointerType && e.pointerType !== 'mouse') return;
 
-        if (!activated) {
-          activated = true;
-          ringX = mouseX;
-          ringY = mouseY;
-          prevX = mouseX;
-          prevY = mouseY;
-          layer.classList.remove('hidden');
-          document.documentElement.classList.add('has-custom-cursor');
-          rafId = window.requestAnimationFrame(animate);
-        }
+      mouseX = e.clientX;
+      mouseY = e.clientY;
 
-        const target = e.target instanceof Element ? e.target : null;
-        if (target && target.closest(NATIVE_INPUT_SELECTOR)) {
-          setVisible(false);
-          document.documentElement.classList.remove('has-custom-cursor');
-          prevX = mouseX;
-          prevY = mouseY;
-          return;
-        }
-
-        document.documentElement.classList.add('has-custom-cursor');
-        setVisible(true);
-
-        // Emit motion sparks proportional to movement speed
-        const dx = mouseX - prevX;
-        const dy = mouseY - prevY;
-        const dist = Math.hypot(dx, dy);
-        if (dist > 4) {
-          const emitCount = Math.min(3, Math.floor(dist / 10) + 1);
-          emitRingSparks(ringX, ringY, emitCount, 1.15, hovering ? 24 : 17);
-        }
+      if (!activated) {
+        activated = true;
+        ringX = mouseX;
+        ringY = mouseY;
         prevX = mouseX;
         prevY = mouseY;
+        layer.classList.remove('hidden');
+      }
 
-        hovering = Boolean(target && target.closest(INTERACTIVE_SELECTOR));
-        if (hovering) {
-          ring.classList.add('is-hovering');
-          dot.classList.add('is-hovering');
-        } else {
-          ring.classList.remove('is-hovering');
-          dot.classList.remove('is-hovering');
-        }
-      },
-      { passive: true }
-    );
+      const target = e.target instanceof Element ? e.target : null;
+      if (target && target.closest(NATIVE_INPUT_SELECTOR)) {
+        setVisible(false);
+        prevX = mouseX;
+        prevY = mouseY;
+        return;
+      }
 
-    document.addEventListener('mousedown', (e) => {
+      document.documentElement.classList.add('has-custom-cursor');
+      setVisible(true);
+      startLoop();
+
+      // Emit motion sparks proportional to movement speed
+      const dx = mouseX - prevX;
+      const dy = mouseY - prevY;
+      const dist = Math.hypot(dx, dy);
+      if (dist > 4) {
+        const emitCount = Math.min(3, Math.floor(dist / 10) + 1);
+        emitRingSparks(ringX, ringY, emitCount, 1.15, hovering ? 24 : 17);
+      }
+      prevX = mouseX;
+      prevY = mouseY;
+
+      hovering = Boolean(target && target.closest(INTERACTIVE_SELECTOR));
+      if (hovering) {
+        ring.classList.add('is-hovering');
+        dot.classList.add('is-hovering');
+      } else {
+        ring.classList.remove('is-hovering');
+        dot.classList.remove('is-hovering');
+      }
+    }
+
+    window.addEventListener('pointermove', handleMove, { capture: true, passive: true });
+    window.addEventListener('mousemove', handleMove, { capture: true, passive: true });
+
+    window.addEventListener('pointerdown', (e) => {
+      if (e.pointerType && e.pointerType !== 'mouse') return;
       if (!activated || !visible) return;
       ring.classList.add('is-pressed');
       dot.classList.add('is-pressed');
 
       // Firework spark burst around cursor ring
       emitFireworkBurst(e.clientX, e.clientY);
+      startLoop();
 
       // Subtle expanding ripple
       const ripple = document.createElement('span');
@@ -250,11 +272,17 @@
       ripple.style.top = `${e.clientY}px`;
       layer.appendChild(ripple);
       window.setTimeout(() => ripple.remove(), 480);
-    });
+    }, { capture: true, passive: true });
 
-    document.addEventListener('mouseup', () => {
+    window.addEventListener('pointerup', () => {
       ring.classList.remove('is-pressed');
       dot.classList.remove('is-pressed');
+    }, { capture: true, passive: true });
+
+    document.addEventListener('pointerout', (e) => {
+      if (!e.relatedTarget) {
+        setVisible(false);
+      }
     });
 
     document.addEventListener('mouseleave', () => {
@@ -263,10 +291,25 @@
 
     window.addEventListener('blur', () => {
       setVisible(false);
+      stopLoop();
+    });
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        setVisible(false);
+        stopLoop();
+      }
+    });
+
+    window.addEventListener('pageshow', () => {
+      ring.classList.remove('is-pressed', 'is-hovering');
+      dot.classList.remove('is-pressed', 'is-hovering');
+      if (visible) startLoop();
     });
 
     window.addEventListener('pagehide', () => {
-      if (rafId) window.cancelAnimationFrame(rafId);
+      setVisible(false);
+      stopLoop();
     });
   })();
 </script>
