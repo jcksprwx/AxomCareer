@@ -1,10 +1,10 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 
-const FEED_URL = 'https://www.assamcareer.com/feeds/posts/default?alt=json&max-results=15';
+const FEED_URL = 'https://www.assamcareer.com/feeds/posts/default?alt=json&max-results=20';
 const STATE_PATH = path.resolve('scripts/auto-post-state.json');
 const CONTENT_ROOT = path.resolve('src/content');
-const MAX_POSTS_PER_RUN = Number(process.env.MAX_POSTS_PER_RUN || 3);
+const MAX_POSTS_PER_RUN = Number(process.env.MAX_POSTS_PER_RUN || 6);
 const GEMINI_API_KEY = process.env.GEMINI_API_KEY || '';
 const GEMINI_MODEL = process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
 

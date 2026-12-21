@@ -2,14 +2,16 @@ name: Auto-Discover Recruitment Draft PR
 
 on:
   schedule:
-    # Runs daily at 09:00 AM IST (03:30 UTC)
+    # Runs 3 times daily: 09:00 AM IST (03:30 UTC), 02:00 PM IST (08:30 UTC), 06:00 PM IST (12:30 UTC)
     - cron: '30 3 * * *'
+    - cron: '30 8 * * *'
+    - cron: '30 12 * * *'
   workflow_dispatch:
     inputs:
       max_posts:
-        description: 'Maximum new draft posts per run'
+        description: 'Maximum new/updated draft posts per run'
         required: false
-        default: '3'
+        default: '6'
 
 permissions:
   contents: write
@@ -34,7 +36,7 @@ jobs:
       - name: Discover new recruitments & draft original Markdown
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          MAX_POSTS_PER_RUN: ${{ github.event.inputs.max_posts || '3' }}
+          MAX_POSTS_PER_RUN: ${{ github.event.inputs.max_posts || '6' }}
         run: node scripts/auto-discover-posts.mjs
 
       - name: Validate Astro schema, TypeScript & Build
