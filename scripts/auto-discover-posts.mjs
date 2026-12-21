@@ -6,7 +6,16 @@ const STATE_PATH = path.resolve('scripts/auto-post-state.json');
 const CONTENT_ROOT = path.resolve('src/content');
 const MAX_POSTS_PER_RUN = Number(process.env.MAX_POSTS_PER_RUN || 6);
 const GEMINI_API_KEY = process.env.GEMINI_API_KEY || '';
-const GEMINI_MODEL = process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
+const GEMINI_MODELS = Array.from(
+  new Set([
+    process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite',
+    'gemini-2.5-flash-lite',
+    'gemini-2.5-flash',
+    'gemini-2.0-flash',
+  ])
+);
+
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 const COLLECTIONS = [
   'jobs',
@@ -508,28 +517,64 @@ Return ONLY valid JSON with this structure (no markdown code fences):
   "howToApplyMarkdown": "1. Step one\\n2. Step two\\n3. Step three"
 }`;
 
-  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${encodeURIComponent(GEMINI_API_KEY)}`;
-  const res = await fetch(endpoint, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      contents: [{ parts: [{ text: prompt }] }],
-      generationConfig: {
-        temperature: 0.2,
-        responseMimeType: 'application/json',
-      },
-    }),
-  });
+  const retryDelays = [3000, 8000, 16000];
+  let lastError = null;
 
-  if (!res.ok) {
-    const errText = await res.text();
-    throw new Error(`Gemini API HTTP ${res.status}: ${errText.slice(0, 300)}`);
+  for (const model of GEMINI_MODELS) {
+    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(GEMINI_API_KEY)}`;
+
+    for (let attempt = 0; attempt <= retryDelays.length; attempt++) {
+      try {
+        const res = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: prompt }] }],
+            generationConfig: {
+              temperature: 0.2,
+              responseMimeType: 'application/json',
+            },
+          }),
+        });
+
+        if (res.ok) {
+          const json = await res.json();
+          const rawText = json?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (!rawText) throw new Error(`Empty response from ${model}`);
+          return JSON.parse(rawText);
+        }
+
+        const errText = (await res.text()).slice(0, 300);
+        lastError = new Error(`Gemini (${model}) HTTP ${res.status}: ${errText}`);
+
+        // Model deprecated / unavailable -> skip retries on this model and try next fallback model
+        if (res.status === 404) {
+          console.warn(`  Model ${model} unavailable (404). Trying next fallback model...`);
+          break;
+        }
+
+        // Transient rate-limit or server overload -> retry with backoff
+        if ([429, 500, 502, 503, 504].includes(res.status) && attempt < retryDelays.length) {
+          const waitMs = retryDelays[attempt];
+          console.warn(`  ${model} returned HTTP ${res.status}. Retrying in ${waitMs / 1000}s...`);
+          await sleep(waitMs);
+          continue;
+        }
+
+        break;
+      } catch (err) {
+        lastError = err;
+        if (attempt < retryDelays.length) {
+          const waitMs = retryDelays[attempt];
+          console.warn(`  ${model} request error (${err.message}). Retrying in ${waitMs / 1000}s...`);
+          await sleep(waitMs);
+          continue;
+        }
+      }
+    }
   }
 
-  const json = await res.json();
-  const rawText = json?.candidates?.[0]?.content?.parts?.[0]?.text;
-  if (!rawText) throw new Error('Empty response from Gemini API');
-  return JSON.parse(rawText);
+  throw lastError || new Error('All Gemini models failed');
 }
 
 async function main() {
@@ -547,11 +592,16 @@ async function main() {
   const { catalog, slugSet } = await loadExistingCatalog();
   console.log(`Scanned ${catalog.length} existing posts across ${COLLECTIONS.length} collections.`);
 
-  const feedRes = await fetch(FEED_URL, {
-    headers: { 'User-Agent': 'AxomCareerHub-DiscoveryBot/1.0' },
-  });
-  if (!feedRes.ok) {
-    throw new Error(`Failed to fetch discovery feed: HTTP ${feedRes.status}`);
+  let feedRes = null;
+  for (let i = 0; i < 3; i++) {
+    feedRes = await fetch(FEED_URL, {
+      headers: { 'User-Agent': 'AxomCareerHub-DiscoveryBot/1.0' },
+    });
+    if (feedRes.ok) break;
+    await sleep(3000 * (i + 1));
+  }
+  if (!feedRes || !feedRes.ok) {
+    throw new Error(`Failed to fetch discovery feed: HTTP ${feedRes?.status || 'network error'}`);
   }
 
   const feedJson = await feedRes.json();
