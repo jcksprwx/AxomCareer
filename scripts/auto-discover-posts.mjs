@@ -147,16 +147,35 @@ async function loadExistingCatalog() {
     for (const file of files) {
       if (!file.endsWith('.md') && !file.endsWith('.mdx')) continue;
       const slug = file.replace(/\.(md|mdx)$/i, '');
+      const filePath = path.join(dir, file);
       slugSet.add(`${col}/${slug}`);
 
-      const raw = await fs.readFile(path.join(dir, file), 'utf8');
+      const raw = await fs.readFile(filePath, 'utf8');
       const title = extractFrontmatterField(raw, 'title') || slug.replace(/-/g, ' ');
       const organization = extractFrontmatterField(raw, 'organization');
+      const publishedAt = extractFrontmatterField(raw, 'publishedAt');
+      const applicationEnd = extractFrontmatterField(raw, 'applicationEnd');
+      const lastDate = extractFrontmatterField(raw, 'lastDate');
+      const examDate = extractFrontmatterField(raw, 'examDate');
+      const vacancies = extractFrontmatterField(raw, 'vacancies');
+      const status = extractFrontmatterField(raw, 'status');
+      const verified = extractFrontmatterField(raw, 'verified') === 'true';
+      const featured = extractFrontmatterField(raw, 'featured') === 'true';
+
       catalog.push({
         collection: col,
         slug,
+        filePath,
         title,
         organization,
+        publishedAt,
+        applicationEnd,
+        lastDate,
+        examDate,
+        vacancies,
+        status,
+        verified,
+        featured,
         normTitle: normalizeText(title),
         tokens: distinctiveTokens(`${title} ${organization}`),
       });
@@ -166,7 +185,7 @@ async function loadExistingCatalog() {
   return { catalog, slugSet };
 }
 
-function findDuplicate(candidateTitle, candidateCollection, catalog) {
+function findMatchingPost(candidateTitle, candidateCollection, catalog) {
   const normCandidate = normalizeText(candidateTitle);
   const candTokens = distinctiveTokens(candidateTitle);
   if (candTokens.size === 0) return null;
@@ -174,10 +193,7 @@ function findDuplicate(candidateTitle, candidateCollection, catalog) {
   for (const item of catalog) {
     if (candidateCollection && item.collection !== candidateCollection) continue;
 
-    if (item.normTitle === normCandidate) {
-      return `${item.collection}/${item.slug} (exact title match)`;
-    }
-
+    if (item.normTitle === normCandidate) return item;
     if (item.tokens.size === 0) continue;
 
     let overlap = 0;
@@ -191,7 +207,7 @@ function findDuplicate(candidateTitle, candidateCollection, catalog) {
     const containment = overlap / minLen;
 
     if ((overlap >= 2 && containment >= 0.72) || jaccard >= 0.58) {
-      return `${item.collection}/${item.slug} (${item.title})`;
+      return item;
     }
   }
   return null;
@@ -213,7 +229,7 @@ function sanitizeUrl(url, fallback = 'https://assam.gov.in') {
   return fallback;
 }
 
-function buildJobMarkdown(data) {
+function buildJobMarkdown(data, existing = null) {
   const today = new Date().toISOString().slice(0, 10);
   const category = ALLOWED_JOB_CATEGORIES.has(data.category) ? data.category : 'assam-government-jobs';
   const quals = Array.isArray(data.qualification)
@@ -246,7 +262,7 @@ function buildJobMarkdown(data) {
   for (const q of finalQuals) lines.push(`  - ${yamlStr(q)}`);
 
   if (data.salary) lines.push(`salary: ${yamlStr(data.salary)}`);
-  lines.push(`publishedAt: ${yamlStr(data.publishedAt || today)}`);
+  lines.push(`publishedAt: ${yamlStr(existing?.publishedAt || data.publishedAt || today)}`);
   lines.push(`updatedAt: ${yamlStr(today)}`);
   if (data.applicationStart && /^\d{4}-\d{2}-\d{2}$/.test(data.applicationStart)) {
     lines.push(`applicationStart: ${yamlStr(data.applicationStart)}`);
@@ -256,7 +272,7 @@ function buildJobMarkdown(data) {
   }
   if (data.examDate) lines.push(`examDate: ${yamlStr(data.examDate)}`);
 
-  lines.push('status: "open"');
+  lines.push(`status: ${yamlStr(data.status || 'open')}`);
   lines.push(`officialWebsite: ${yamlStr(officialWebsite)}`);
   if (data.applyUrl && /^https?:\/\//i.test(data.applyUrl)) {
     lines.push(`applyUrl: ${yamlStr(data.applyUrl)}`);
@@ -307,8 +323,8 @@ function buildJobMarkdown(data) {
     }
   }
 
-  lines.push('featured: false');
-  lines.push('verified: false');
+  lines.push(`featured: ${existing?.featured ? 'true' : 'false'}`);
+  lines.push(`verified: ${existing?.verified ? 'true' : 'false'}`);
   lines.push('isDemo: false');
 
   const tags = Array.isArray(data.tags) && data.tags.length ? data.tags : [data.organization || 'Assam Jobs'];
@@ -330,7 +346,7 @@ function buildJobMarkdown(data) {
   return lines.join('\n');
 }
 
-function buildPortalNoticeMarkdown(collection, data) {
+function buildPortalNoticeMarkdown(collection, data, existing = null) {
   const today = new Date().toISOString().slice(0, 10);
   const officialWebsite = sanitizeUrl(data.officialWebsite);
 
@@ -338,7 +354,7 @@ function buildPortalNoticeMarkdown(collection, data) {
     '---',
     `title: ${yamlStr(data.title)}`,
     `organization: ${yamlStr(data.organization)}`,
-    `publishedAt: ${yamlStr(data.publishedAt || today)}`,
+    `publishedAt: ${yamlStr(existing?.publishedAt || data.publishedAt || today)}`,
     `updatedAt: ${yamlStr(today)}`,
   ];
 
@@ -379,8 +395,8 @@ function buildPortalNoticeMarkdown(collection, data) {
     lines.push(`actionUrl: ${yamlStr(officialWebsite)}`);
   }
 
-  lines.push('featured: false');
-  lines.push('verified: false');
+  lines.push(`featured: ${existing?.featured ? 'true' : 'false'}`);
+  lines.push(`verified: ${existing?.verified ? 'true' : 'false'}`);
   lines.push('isDemo: false');
 
   const tags = Array.isArray(data.tags) && data.tags.length ? data.tags : [data.organization || collection];
@@ -413,7 +429,25 @@ function buildPortalNoticeMarkdown(collection, data) {
   return lines.join('\n');
 }
 
-async function generateWithGemini({ title, published, officialUrls, factDigest, existingTitlesList }) {
+async function generateWithGemini({ title, published, officialUrls, factDigest, existingTitlesList, matchedPost }) {
+  const modeBlock = matchedPost
+    ? `EXISTING MATCH FOUND ON OUR SITE:
+- Collection: ${matchedPost.collection}
+- Slug: ${matchedPost.slug}
+- Existing Title: ${matchedPost.title}
+- Existing Vacancies: ${matchedPost.vacancies || 'N/A'}
+- Existing Application End / Last Date: ${matchedPost.applicationEnd || matchedPost.lastDate || 'N/A'}
+- Existing Exam Date: ${matchedPost.examDate || 'N/A'}
+- Existing Status: ${matchedPost.status || 'N/A'}
+
+Compare the new facts below with this existing post:
+- If there are NO meaningful updates (same deadline, same vacancies, same exam date, same status), return {"action": "skip", "reason": "duplicate with no new updates"}.
+- If there ARE real updates (extended last date, revised vacancies, new exam date, new result/admit-card link, or status change), return {"action": "update", ...full updated JSON fields...} keeping the same "collection" and "slug" so our existing post is updated in place!`
+    : `Review the existing posts list below. If this announcement covers the SAME recruitment/exam/notice already published without new data, return {"action": "skip", "reason": "duplicate of existing post"}. Otherwise return {"action": "create", ...}.
+
+Existing Published Posts (collection: title):
+${existingTitlesList}`;
+
   const prompt = `You are an editor for Axom Career Hub (an independent Assam & Northeast India career portal).
 Classify this announcement into one of these collections:
 - "jobs": Recruitment notifications (govt, PSU, college, private)
@@ -427,11 +461,7 @@ Classify this announcement into one of these collections:
 Write a 100% ORIGINAL, concise, factual summary in JSON format based ONLY on the facts below.
 Do NOT copy sentences from any source. Do NOT invent fake dates, fees, or URLs.
 
-CRITICAL DUPLICATE CHECK:
-Review the existing posts list below. If this announcement covers the SAME recruitment/exam/notice that is already published (even if worded slightly differently), return {"skip": true, "reason": "duplicate of existing post"}.
-
-Existing Published Posts (collection: title):
-${existingTitlesList}
+${modeBlock}
 
 New Candidate Topic Title: ${title}
 Feed Published Date: ${published}
@@ -440,7 +470,8 @@ Extracted Facts Digest (for factual reference only): ${factDigest.slice(0, 3500)
 
 Return ONLY valid JSON with this structure (no markdown code fences):
 {
-  "skip": false,
+  "action": "create | update | skip",
+  "reason": "Optional reason if skipped or brief summary of what changed if updated",
   "collection": "jobs | admit-cards | results | answer-keys | admissions | scholarships | syllabus",
   "slug": "kebab-case-filename-ending-in-2026-or-2027",
   "title": "Clean SEO title",
@@ -456,7 +487,7 @@ Return ONLY valid JSON with this structure (no markdown code fences):
   "applicationEnd": "YYYY-MM-DD or omit",
   "lastDate": "(for non-jobs) YYYY-MM-DD or omit",
   "examDate": "Optional exam/interview date string",
-  "status": "Available | Admit Card Available | Result Declared | Answer Key Released | Registration Open",
+  "status": "open | Available | Admit Card Available | Result Declared | Answer Key Released | Registration Open",
   "sectionType": "(for syllabus only) syllabus | study-material | career-guidance",
   "examName": "(for syllabus only) Exam or topic name",
   "amount": "(for scholarships only) Scholarship amount",
@@ -508,9 +539,12 @@ async function main() {
   }
 
   const state = JSON.parse(await fs.readFile(STATE_PATH, 'utf8'));
-  const processedIds = new Set(state.processedIds || []);
-  const { catalog, slugSet } = await loadExistingCatalog();
+  const processedEntries = state.processedEntries || {};
+  for (const legacyId of state.processedIds || []) {
+    if (!processedEntries[legacyId]) processedEntries[legacyId] = 'legacy';
+  }
 
+  const { catalog, slugSet } = await loadExistingCatalog();
   console.log(`Scanned ${catalog.length} existing posts across ${COLLECTIONS.length} collections.`);
 
   const feedRes = await fetch(FEED_URL, {
@@ -528,45 +562,62 @@ async function main() {
     .map((c) => `- [${c.collection}] ${c.title}`)
     .join('\n');
 
-  let createdCount = 0;
+  let changedCount = 0;
 
   for (const entry of entries) {
-    if (createdCount >= MAX_POSTS_PER_RUN) break;
+    if (changedCount >= MAX_POSTS_PER_RUN) break;
 
     const entryId = entry?.id?.$t;
     const title = entry?.title?.$t?.trim();
     const published = (entry?.published?.$t || new Date().toISOString()).slice(0, 10);
+    const updatedStamp = entry?.updated?.$t || published;
     const rawHtml = entry?.content?.$t || entry?.summary?.$t || '';
 
-    if (!entryId || !title || processedIds.has(entryId)) continue;
+    if (!entryId || !title) continue;
 
-    // Pre-check against ALL existing posts before calling Gemini
-    const preDup = findDuplicate(title, null, catalog);
-    if (preDup) {
-      console.log(`Skipped (pre-scan duplicate of ${preDup}): ${title}`);
-      processedIds.add(entryId);
-      continue;
-    }
+    // Skip if we already processed this exact entry version (unchanged updated timestamp)
+    if (processedEntries[entryId] === updatedStamp) continue;
 
+    const matchedPost = findMatchingPost(title, null, catalog);
     const officialUrls = extractOfficialUrls(rawHtml);
     const factDigest = stripHtml(rawHtml);
 
-    console.log(`Evaluating: ${title}`);
+    console.log(
+      matchedPost
+        ? `Checking for updates on existing post (${matchedPost.collection}/${matchedPost.slug}): ${title}`
+        : `Evaluating new topic: ${title}`
+    );
+
     const generated = await generateWithGemini({
       title,
       published,
       officialUrls,
       factDigest,
       existingTitlesList,
+      matchedPost,
     });
 
-    processedIds.add(entryId);
+    processedEntries[entryId] = updatedStamp;
 
-    if (generated?.skip) {
-      console.log(`  Skipped (${generated.reason || 'non-applicable / duplicate'})`);
+    if (!generated || generated.action === 'skip' || generated.skip) {
+      console.log(`  Skipped (${generated?.reason || 'no new updates'})`);
       continue;
     }
 
+    if (generated.action === 'update' && matchedPost) {
+      const col = matchedPost.collection;
+      const markdown =
+        col === 'jobs'
+          ? buildJobMarkdown(generated, matchedPost)
+          : buildPortalNoticeMarkdown(col, generated, matchedPost);
+
+      await fs.writeFile(matchedPost.filePath, markdown, 'utf8');
+      changedCount += 1;
+      console.log(`  Updated existing post: src/content/${col}/${matchedPost.slug}.md (${generated.reason || 'new data'})`);
+      continue;
+    }
+
+    // Create new post
     const collection = COLLECTIONS.includes(generated.collection) ? generated.collection : 'jobs';
     const slug = slugify(generated.slug || generated.title || title);
     const key = `${collection}/${slug}`;
@@ -576,10 +627,9 @@ async function main() {
       continue;
     }
 
-    // Post-check generated title against existing catalog in the target collection
-    const postDup = findDuplicate(generated.title || title, collection, catalog);
+    const postDup = findMatchingPost(generated.title || title, collection, catalog);
     if (postDup) {
-      console.log(`  Skipped (post-scan duplicate of ${postDup}): ${generated.title}`);
+      console.log(`  Skipped duplicate of existing post: ${postDup.collection}/${postDup.slug}`);
       continue;
     }
 
@@ -595,21 +645,28 @@ async function main() {
     catalog.push({
       collection,
       slug,
+      filePath: outPath,
       title: generated.title || title,
       organization: generated.organization || '',
       normTitle: normalizeText(generated.title || title),
       tokens: distinctiveTokens(`${generated.title || title} ${generated.organization || ''}`),
     });
 
-    createdCount += 1;
+    changedCount += 1;
     console.log(`  Created draft article: src/content/${collection}/${slug}.md`);
   }
 
-  state.processedIds = Array.from(processedIds).slice(-250);
+  // Keep most recent 250 tracked entry timestamps
+  const recentKeys = Object.keys(processedEntries).slice(-250);
+  const trimmedEntries = {};
+  for (const k of recentKeys) trimmedEntries[k] = processedEntries[k];
+
+  state.processedEntries = trimmedEntries;
+  delete state.processedIds;
   state.lastRunAt = new Date().toISOString();
   await fs.writeFile(STATE_PATH, JSON.stringify(state, null, 2) + '\n', 'utf8');
 
-  console.log(`Done. Created ${createdCount} new draft post(s).`);
+  console.log(`Done. Created or updated ${changedCount} post(s).`);
 }
 
 main().catch((err) => {
