@@ -6,7 +6,7 @@ const STATE_PATH = path.resolve('scripts/auto-post-state.json');
 const JOBS_DIR = path.resolve('src/content/jobs');
 const MAX_POSTS_PER_RUN = Number(process.env.MAX_POSTS_PER_RUN || 3);
 const GEMINI_API_KEY = process.env.GEMINI_API_KEY || '';
-const GEMINI_MODEL = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
+const GEMINI_MODEL = process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
 
 const ALLOWED_CATEGORIES = new Set([
   'assam-government-jobs',
