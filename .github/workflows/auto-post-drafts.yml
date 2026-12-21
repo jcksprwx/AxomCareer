@@ -44,8 +44,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if [ -z "$(git status --porcelain src/content/jobs scripts/auto-post-state.json)" ]; then
-            echo "No new recruitment drafts created."
+          if [ -z "$(git status --porcelain src/content scripts/auto-post-state.json)" ]; then
+            echo "No new drafts created."
             exit 0
           fi
 
@@ -53,8 +53,8 @@ jobs:
           git config user.name "axom-career-bot[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git checkout -b "$BRANCH"
-          git add src/content/jobs scripts/auto-post-state.json
-          git commit -m "chore: auto-draft new recruitment notifications"
+          git add src/content scripts/auto-post-state.json
+          git commit -m "chore: auto-draft new notifications (jobs, admit cards, results, syllabus)"
           git push origin "$BRANCH"
 
           gh pr create \
