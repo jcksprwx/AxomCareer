@@ -1,0 +1,267 @@
+---
+import { SITE_CONFIG } from '@/data/site';
+import { Search, X, ArrowRight } from '@lucide/astro';
+---
+
+<div
+  id="live-search-modal"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="live-search-title"
+  class="fixed inset-0 z-[95] hidden items-start justify-center bg-slate-950/55 px-4 pt-16 backdrop-blur-xs sm:pt-24 print:hidden"
+>
+  <div
+    id="live-search-panel"
+    class="w-full max-w-2xl overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl dark:border-slate-800 dark:bg-slate-900"
+  >
+    <h2 id="live-search-title" class="sr-only">Live Search</h2>
+
+    <!-- Live Search Input Bar -->
+    <div class="flex items-center gap-3 border-b border-slate-200 px-4 py-3 dark:border-slate-800">
+      <Search class="h-5 w-5 shrink-0 text-blue-600 dark:text-blue-400" />
+      <input
+        id="live-search-input"
+        type="search"
+        autocomplete="off"
+        placeholder="Search jobs, organizations, districts, admit cards, results..."
+        class="w-full bg-transparent text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none dark:text-white sm:text-base"
+      />
+      <button
+        id="live-search-close"
+        type="button"
+        aria-label="Close search"
+        class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-slate-200 text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-800 dark:border-slate-700 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white"
+      >
+        <X class="h-4 w-4" />
+      </button>
+    </div>
+
+    <!-- Popular Searches (shown when query is empty) -->
+    <div id="live-search-popular" class="border-b border-slate-100 bg-slate-50/80 px-4 py-3 dark:border-slate-800 dark:bg-slate-950/60">
+      <p class="mb-2 text-[11px] font-bold uppercase tracking-wider text-slate-400">
+        Popular Searches
+      </p>
+      <div class="flex flex-wrap gap-1.5">
+        {
+          SITE_CONFIG.popularSearches.map((term) => (
+            <button
+              type="button"
+              data-live-term={term}
+              class="live-popular-chip rounded-full border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 transition-colors hover:border-blue-400 hover:text-blue-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-blue-500 dark:hover:text-blue-300"
+            >
+              {term}
+            </button>
+          ))
+        }
+      </div>
+    </div>
+
+    <!-- Live Results List -->
+    <div id="live-search-results" class="max-h-[58vh] overflow-y-auto p-2"></div>
+
+    <!-- Footer Bar -->
+    <div class="flex items-center justify-between border-t border-slate-200 bg-slate-50 px-4 py-2.5 text-xs text-slate-500 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-400">
+      <span id="live-search-count">Type to search live across all notifications</span>
+      <a
+        id="live-search-all-link"
+        href="/search/"
+        class="inline-flex items-center gap-1 font-semibold text-blue-700 hover:underline dark:text-blue-400"
+      >
+        Full search page <ArrowRight class="h-3.5 w-3.5" />
+      </a>
+    </div>
+  </div>
+</div>
+
+<script is:inline>
+  (function () {
+    const modal = document.getElementById('live-search-modal');
+    const panel = document.getElementById('live-search-panel');
+    const input = document.getElementById('live-search-input');
+    const closeBtn = document.getElementById('live-search-close');
+    const popularBox = document.getElementById('live-search-popular');
+    const resultsBox = document.getElementById('live-search-results');
+    const countLabel = document.getElementById('live-search-count');
+    const allLink = document.getElementById('live-search-all-link');
+    const triggerBtns = document.querySelectorAll('[data-open-live-search]');
+
+    if (!modal || !panel || !input || !resultsBox || !countLabel || !allLink) return;
+
+    let cachedIndex = null;
+    let loadingIndex = false;
+    let activeIndex = -1;
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function highlightText(text, query) {
+      const safe = escapeHtml(text);
+      const q = query.trim();
+      if (!q) return safe;
+      const escaped = q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      return safe.replace(
+        new RegExp(`(${escaped})`, 'gi'),
+        '<mark class="rounded bg-amber-200/80 px-0.5 text-slate-900 dark:bg-amber-500/30 dark:text-amber-200">$1</mark>'
+      );
+    }
+
+    async function ensureIndex() {
+      if (cachedIndex) return cachedIndex;
+      if (loadingIndex) return null;
+      loadingIndex = true;
+      countLabel.textContent = 'Loading search index...';
+      try {
+        const res = await fetch('/search-index.json');
+        if (res.ok) {
+          cachedIndex = await res.json();
+        }
+      } catch (e) {
+        cachedIndex = [];
+      } finally {
+        loadingIndex = false;
+      }
+      return cachedIndex || [];
+    }
+
+    function renderResults(query) {
+      const q = query.trim().toLowerCase();
+      allLink.href = q ? `/search/?q=${encodeURIComponent(query.trim())}` : '/search/';
+
+      if (popularBox) {
+        popularBox.classList.toggle('hidden', q.length > 0);
+      }
+
+      if (!cachedIndex) return;
+
+      const matches = q
+        ? cachedIndex.filter(
+            (item) =>
+              item.title.toLowerCase().includes(q) ||
+              item.excerpt.toLowerCase().includes(q) ||
+              item.category.toLowerCase().includes(q) ||
+              (item.tags && item.tags.toLowerCase().includes(q))
+          )
+        : cachedIndex.slice(0, 6);
+
+      const shown = matches.slice(0, 10);
+      activeIndex = -1;
+
+      if (q) {
+        countLabel.textContent = `${matches.length} result${matches.length === 1 ? '' : 's'} found`;
+      } else {
+        countLabel.textContent = `Showing latest ${shown.length} of ${cachedIndex.length} entries`;
+      }
+
+      if (shown.length === 0) {
+        resultsBox.innerHTML = `
+          <div class="px-4 py-8 text-center text-sm text-slate-500 dark:text-slate-400">
+            No matching results for "<strong>${escapeHtml(query)}</strong>". Try a shorter keyword or check the full search page.
+          </div>
+        `;
+        return;
+      }
+
+      resultsBox.innerHTML = shown
+        .map(
+          (item, idx) => `
+            <a
+              href="${escapeHtml(item.url)}"
+              data-live-result-idx="${idx}"
+              class="live-result-item flex flex-col gap-0.5 rounded-xl px-3.5 py-2.5 transition-colors hover:bg-blue-50/70 dark:hover:bg-slate-800"
+            >
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-sm font-semibold text-[#0F2342] dark:text-white">${highlightText(item.title, query)}</span>
+                <span class="shrink-0 rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-600 dark:bg-slate-800 dark:text-slate-300">${escapeHtml(item.category)}</span>
+              </div>
+              <span class="line-clamp-1 text-xs text-slate-500 dark:text-slate-400">${highlightText(item.excerpt, query)}</span>
+            </a>
+          `
+        )
+        .join('');
+    }
+
+    async function openModal() {
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      document.body.style.overflow = 'hidden';
+      window.setTimeout(() => input.focus(), 20);
+      await ensureIndex();
+      renderResults(input.value);
+    }
+
+    function closeModal() {
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      document.body.style.overflow = '';
+    }
+
+    triggerBtns.forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.preventDefault();
+        openModal();
+      });
+    });
+
+    closeBtn?.addEventListener('click', closeModal);
+
+    modal.addEventListener('click', (e) => {
+      if (!panel.contains(e.target)) {
+        closeModal();
+      }
+    });
+
+    input.addEventListener('input', () => {
+      renderResults(input.value);
+    });
+
+    input.addEventListener('keydown', (e) => {
+      const items = resultsBox.querySelectorAll('.live-result-item');
+      if (e.key === 'ArrowDown' && items.length) {
+        e.preventDefault();
+        activeIndex = (activeIndex + 1) % items.length;
+      } else if (e.key === 'ArrowUp' && items.length) {
+        e.preventDefault();
+        activeIndex = (activeIndex - 1 + items.length) % items.length;
+      } else if (e.key === 'Enter') {
+        if (activeIndex >= 0 && items[activeIndex]) {
+          e.preventDefault();
+          items[activeIndex].click();
+        } else if (input.value.trim()) {
+          window.location.href = `/search/?q=${encodeURIComponent(input.value.trim())}`;
+        }
+        return;
+      } else {
+        return;
+      }
+
+      items.forEach((el, idx) => {
+        el.classList.toggle('bg-blue-50', idx === activeIndex);
+        el.classList.toggle('dark:bg-slate-800', idx === activeIndex);
+        if (idx === activeIndex) el.scrollIntoView({ block: 'nearest' });
+      });
+    });
+
+    document.querySelectorAll('.live-popular-chip').forEach((chip) => {
+      chip.addEventListener('click', () => {
+        input.value = chip.getAttribute('data-live-term') || '';
+        renderResults(input.value);
+        input.focus();
+      });
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        if (modal.classList.contains('hidden')) openModal();
+        else closeModal();
+      } else if (e.key === 'Escape' && !modal.classList.contains('hidden')) {
+        closeModal();
+      }
+    });
+  })();
+</script>

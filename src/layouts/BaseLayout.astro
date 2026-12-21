@@ -1,6 +1,7 @@
 ---
 import '@/styles/global.css';
 import Navbar from '@/components/navigation/Navbar.astro';
+import LiveSearchModal from '@/components/navigation/LiveSearchModal.astro';
 import Footer from '@/components/layout/Footer.astro';
 import PageLoader from '@/components/common/PageLoader.astro';
 import CustomCursor from '@/components/common/CustomCursor.astro';
@@ -99,6 +100,7 @@ const canonicalUrl = canonical ?? buildCanonicalUrl(Astro.url.pathname);
     </a>
 
     <Navbar />
+    <LiveSearchModal />
 
     <main id="main-content" class="flex-1">
       <slot />
