@@ -226,6 +226,16 @@ function yamlStr(val) {
   return JSON.stringify(String(val ?? ''));
 }
 
+function normalizeMarkdownTables(md) {
+  let text = String(md ?? '').trim();
+  if (!text) return '';
+  // Split flattened Markdown table rows like `| col1 | col2 | | :--- | :--- |` onto separate lines
+  text = text.replace(/\|\s+\|(?=\s*[:-]*\s*\S)/g, '|\n|');
+  // Ensure a blank line before a table block when preceded by non-table text
+  text = text.replace(/([^\n|])\n(\|[^\n]+\|\n\|[\s:|-]+\|)/g, '$1\n\n$2');
+  return text;
+}
+
 function sanitizeUrl(url, fallback = 'https://assam.gov.in') {
   try {
     const parsed = new URL(String(url || ''));
@@ -345,11 +355,11 @@ function buildJobMarkdown(data, existing = null) {
   lines.push('');
   lines.push('## Recruitment Overview');
   lines.push('');
-  lines.push(String(data.overviewMarkdown || '').trim());
+  lines.push(normalizeMarkdownTables(data.overviewMarkdown));
   lines.push('');
   lines.push('## How to Apply');
   lines.push('');
-  lines.push(String(data.howToApplyMarkdown || '').trim());
+  lines.push(normalizeMarkdownTables(data.howToApplyMarkdown));
   lines.push('');
 
   return lines.join('\n');
@@ -428,11 +438,11 @@ function buildPortalNoticeMarkdown(collection, data, existing = null) {
   lines.push('');
   lines.push('## Overview');
   lines.push('');
-  lines.push(String(data.overviewMarkdown || '').trim());
+  lines.push(normalizeMarkdownTables(data.overviewMarkdown));
   lines.push('');
   lines.push('## Important Steps & Instructions');
   lines.push('');
-  lines.push(String(data.howToApplyMarkdown || '').trim());
+  lines.push(normalizeMarkdownTables(data.howToApplyMarkdown));
   lines.push('');
 
   return lines.join('\n');
