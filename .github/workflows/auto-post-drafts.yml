@@ -1,0 +1,65 @@
+name: Auto-Discover Recruitment Draft PR
+
+on:
+  schedule:
+    # Runs daily at 09:00 AM IST (03:30 UTC)
+    - cron: '30 3 * * *'
+  workflow_dispatch:
+    inputs:
+      max_posts:
+        description: 'Maximum new draft posts per run'
+        required: false
+        default: '3'
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  discover-and-draft:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Discover new recruitments & draft original Markdown
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          MAX_POSTS_PER_RUN: ${{ github.event.inputs.max_posts || '3' }}
+        run: node scripts/auto-discover-posts.mjs
+
+      - name: Validate Astro schema, TypeScript & Build
+        run: npm run check && npm run build
+
+      - name: Open Draft Pull Request if new posts were added
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ -z "$(git status --porcelain src/content/jobs scripts/auto-post-state.json)" ]; then
+            echo "No new recruitment drafts created."
+            exit 0
+          fi
+
+          BRANCH="auto-drafts/$(date +%Y%m%d-%H%M%S)"
+          git config user.name "axom-career-bot[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$BRANCH"
+          git add src/content/jobs scripts/auto-post-state.json
+          git commit -m "chore: auto-draft new recruitment notifications"
+          git push origin "$BRANCH"
+
+          gh pr create \
+            --draft \
+            --base main \
+            --head "$BRANCH" \
+            --title "Auto-Draft: New Recruitment Notifications ($(date +%Y-%m-%d))" \
+            --body "Automated daily discovery run. Every generated post has \`verified: false\` until reviewed.\n\n### Review Checklist\n- [ ] Verify official portal URL and dates against the official notification PDF\n- [ ] Set \`verified: true\` if confirmed\n- [ ] Mark PR **Ready for review** and merge to deploy to Cloudflare Pages"
