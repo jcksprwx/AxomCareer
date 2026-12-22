@@ -41,7 +41,10 @@ const canonicalUrl = canonical ?? buildCanonicalUrl(Astro.url.pathname);
     <link rel="sitemap" type="application/xml" title="Sitemap" href="/sitemap.xml" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="theme-color" content="#0F2342" />
-    {noindex && <meta name="robots" content="noindex, nofollow" />}
+    <meta
+      name="robots"
+      content={noindex ? 'noindex, nofollow' : 'index, follow, max-image-preview:large'}
+    />
 
     <!-- Google Search Console Verification Placeholder -->
     <meta name="google-site-verification" content={SITE_CONFIG.googleSiteVerification} />
@@ -53,11 +56,13 @@ const canonicalUrl = canonical ?? buildCanonicalUrl(Astro.url.pathname);
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:image" content={`${SITE_CONFIG.url}/favicon.svg`} />
 
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={fullTitle} />
     <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={`${SITE_CONFIG.url}/favicon.svg`} />
 
     <!-- Fonts: Inter -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
