@@ -119,7 +119,7 @@ const schemas = [buildBreadcrumbSchema(breadcrumbs)];
             data-location={job.data.location.toLowerCase()}
             data-category={job.data.category}
             data-qualifications={job.data.qualification.join('|').toLowerCase()}
-            data-published={job.data.publishedAt.getTime()}
+            data-published={(job.data.updatedAt ?? job.data.publishedAt).getTime()}
             data-end={job.data.applicationEnd ? job.data.applicationEnd.getTime() : 9999999999999}
           >
             <JobCard job={job} />

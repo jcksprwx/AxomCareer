@@ -9,6 +9,7 @@ export interface NoticeDirectoryItem {
   title: string;
   organization: string;
   publishedAt: Date;
+  updatedAt?: Date;
   status: string;
   href: string;
   isDemo?: boolean;
@@ -86,7 +87,7 @@ const schemas = [buildBreadcrumbSchema(breadcrumbs)];
             class="notice-item"
             data-title={item.title.toLowerCase()}
             data-org={item.organization.toLowerCase()}
-            data-published={item.publishedAt.getTime()}
+            data-published={(item.updatedAt ?? item.publishedAt).getTime()}
           >
             <NoticeCard
               title={item.title}
