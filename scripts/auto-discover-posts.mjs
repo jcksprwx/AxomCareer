@@ -249,7 +249,7 @@ function sanitizeUrl(url, fallback = 'https://assam.gov.in') {
 }
 
 function buildJobMarkdown(data, existing = null) {
-  const today = new Date().toISOString().slice(0, 10);
+  const nowIso = new Date().toISOString();
   const category = ALLOWED_JOB_CATEGORIES.has(data.category) ? data.category : 'assam-government-jobs';
   const quals = Array.isArray(data.qualification)
     ? data.qualification.filter((q) => ALLOWED_QUALIFICATIONS.has(q))
@@ -281,8 +281,8 @@ function buildJobMarkdown(data, existing = null) {
   for (const q of finalQuals) lines.push(`  - ${yamlStr(q)}`);
 
   if (data.salary) lines.push(`salary: ${yamlStr(data.salary)}`);
-  lines.push(`publishedAt: ${yamlStr(existing?.publishedAt || data.publishedAt || today)}`);
-  lines.push(`updatedAt: ${yamlStr(today)}`);
+  lines.push(`publishedAt: ${yamlStr(existing?.publishedAt || data.publishedAt || nowIso)}`);
+  lines.push(`updatedAt: ${yamlStr(nowIso)}`);
   if (data.applicationStart && /^\d{4}-\d{2}-\d{2}$/.test(data.applicationStart)) {
     lines.push(`applicationStart: ${yamlStr(data.applicationStart)}`);
   }
@@ -366,15 +366,15 @@ function buildJobMarkdown(data, existing = null) {
 }
 
 function buildPortalNoticeMarkdown(collection, data, existing = null) {
-  const today = new Date().toISOString().slice(0, 10);
+  const nowIso = new Date().toISOString();
   const officialWebsite = sanitizeUrl(data.officialWebsite);
 
   const lines = [
     '---',
     `title: ${yamlStr(data.title)}`,
     `organization: ${yamlStr(data.organization)}`,
-    `publishedAt: ${yamlStr(existing?.publishedAt || data.publishedAt || today)}`,
-    `updatedAt: ${yamlStr(today)}`,
+    `publishedAt: ${yamlStr(existing?.publishedAt || data.publishedAt || nowIso)}`,
+    `updatedAt: ${yamlStr(nowIso)}`,
   ];
 
   if (data.examDate) lines.push(`examDate: ${yamlStr(data.examDate)}`);
@@ -629,7 +629,7 @@ async function main() {
 
     const entryId = entry?.id?.$t;
     const title = entry?.title?.$t?.trim();
-    const published = (entry?.published?.$t || new Date().toISOString()).slice(0, 10);
+    const published = entry?.published?.$t || new Date().toISOString();
     const updatedStamp = entry?.updated?.$t || published;
     const rawHtml = entry?.content?.$t || entry?.summary?.$t || '';
 

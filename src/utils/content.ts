@@ -7,7 +7,8 @@ function sortByLatest<T extends { data: { publishedAt: Date; updatedAt?: Date } 
   return entries.sort((a, b) => {
     const aTime = (a.data.updatedAt ?? a.data.publishedAt).getTime();
     const bTime = (b.data.updatedAt ?? b.data.publishedAt).getTime();
-    return bTime - aTime;
+    if (bTime !== aTime) return bTime - aTime;
+    return b.data.publishedAt.getTime() - a.data.publishedAt.getTime();
   });
 }
 
