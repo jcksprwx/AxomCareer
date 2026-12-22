@@ -13,6 +13,8 @@ applicationStart: "2026-12-18"
 applicationEnd: "2027-01-11"
 status: "open"
 officialWebsite: "https://www.joinindiannavy.gov.in/"
+officialNotification: "https://www.joinindiannavy.gov.in/"
+applyUrl: "https://www.joinindiannavy.gov.in/"
 ageLimit: "Born between 02 Jan 2008 and 01 Jul 2010"
 applicationFee: "Free"
 selectionProcess:
