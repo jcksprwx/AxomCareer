@@ -467,7 +467,7 @@ Compare the new facts below with this existing post:
 Existing Published Posts (collection: title):
 ${existingTitlesList}`;
 
-  const prompt = `You are an editor for Axom Career Hub (an independent Assam & Northeast India career portal).
+  const prompt = `You are an editor for JobArchive (jobarchive.in), an independent Assam & Northeast India career portal.
 Classify this announcement into one of these collections:
 - "jobs": Recruitment notifications (govt, PSU, college, private)
 - "admit-cards": Admit cards / hall tickets / exam city slips / exam schedules
@@ -605,7 +605,7 @@ async function main() {
   let feedRes = null;
   for (let i = 0; i < 5; i++) {
     feedRes = await fetch(FEED_URL, {
-      headers: { 'User-Agent': 'AxomCareerHub-DiscoveryBot/1.0' },
+      headers: { 'User-Agent': 'JobArchive-DiscoveryBot/1.0' },
     });
     if (feedRes.ok) break;
     await sleep(3000 * (i + 1));

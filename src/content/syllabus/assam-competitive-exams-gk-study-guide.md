@@ -1,6 +1,6 @@
 ---
 title: "Assam Competitive Exams Study Guide: History, Geography & Polity"
-organization: "Axom Career Hub Editorial"
+organization: "JobArchive Editorial"
 publishedAt: "2026-12-01"
 updatedAt: "2026-12-08"
 status: "Study Resource"

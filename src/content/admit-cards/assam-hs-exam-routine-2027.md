@@ -25,7 +25,7 @@ The Assam State School Education Board (ASSEB) has officially released the revis
 
 ## Important Steps & Instructions
 
-1. Visit the official ASSEB website or Axom Career Hub portal.
+1. Visit the official ASSEB website or JobArchive portal.
 2. Navigate to the examination schedule or routine section.
 3. Click on the Assam HS Exam Routine 2027 PDF download link.
 4. Save and print the PDF for your future reference and exam preparation.
