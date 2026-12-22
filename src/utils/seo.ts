@@ -73,8 +73,8 @@ export function buildArticleSchema(params: {
     datePublished: params.publishedAt.toISOString(),
     dateModified: (params.updatedAt ?? params.publishedAt).toISOString(),
     author: {
-      '@type': 'Organization',
-      name: SITE_CONFIG.name,
+      '@type': 'Person',
+      name: SITE_CONFIG.author,
     },
     publisher: {
       '@type': 'Organization',
