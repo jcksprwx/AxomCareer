@@ -46,9 +46,6 @@ const canonicalUrl = canonical ?? buildCanonicalUrl(Astro.url.pathname);
       content={noindex ? 'noindex, nofollow' : 'index, follow, max-image-preview:large'}
     />
 
-    <!-- Google Search Console Verification Placeholder -->
-    <meta name="google-site-verification" content={SITE_CONFIG.googleSiteVerification} />
-
     <!-- Open Graph -->
     <meta property="og:type" content={ogType} />
     <meta property="og:site_name" content={SITE_CONFIG.name} />

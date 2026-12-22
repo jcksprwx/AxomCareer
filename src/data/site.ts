@@ -8,8 +8,6 @@ export const SITE_CONFIG = {
   locale: 'en_IN',
   author: 'JobArchive Editorial Team',
   email: 'editorial@jobarchive.in',
-  // Replace with your Google Search Console verification token when ready
-  googleSiteVerification: 'ShVbDR69Xww1Wk4GtW7kZ2qSSYohJOHZswB6dV-EsYQ',
   disclaimer:
     'JobArchive (jobarchive.in) is an independent career and educational information portal. We are NOT affiliated with, endorsed by, or an official website of the Government of Assam, Government of India, or any recruitment board. Always verify details from the official notification and official portal linked in every post.',
   social: {
