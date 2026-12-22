@@ -19,6 +19,11 @@ const vacancyRowSchema = z.object({
   payScale: z.string().optional(),
 });
 
+const importantLinkSchema = z.object({
+  label: z.string(),
+  url: z.string().url(),
+});
+
 const jobsCollection = defineCollection({
   loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/jobs' }),
   schema: z.object({
@@ -46,6 +51,7 @@ const jobsCollection = defineCollection({
     officialWebsite: z.string().url(),
     officialNotification: z.string().url().optional(),
     applyUrl: z.string().url().optional(),
+    importantLinks: z.array(importantLinkSchema).optional(),
     ageLimit: z.string().optional(),
     ageRelaxation: z.string().optional(),
     applicationFee: z.string().optional(),
@@ -76,6 +82,7 @@ const portalNoticeSchema = z.object({
   officialNotification: z.string().url().optional(),
   actionLabel: z.string().default('Visit Official Portal'),
   actionUrl: z.string().url().optional(),
+  importantLinks: z.array(importantLinkSchema).optional(),
   featured: z.boolean().default(false),
   verified: z.boolean().default(false),
   isDemo: z.boolean().default(false),

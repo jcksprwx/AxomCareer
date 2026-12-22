@@ -94,21 +94,41 @@ function stripHtml(html) {
     .trim();
 }
 
-function extractOfficialUrls(html) {
-  const matches = html.match(/https?:\/\/[^\s"'<>()]+/gi) || [];
-  const unique = new Set();
-  for (const raw of matches) {
+function extractLabeledLinks(html) {
+  const byUrl = new Map();
+  const anchorRegex = /<a\b[^>]*href=["']([^"']+)["'][^>]*>([\s\S]*?)<\/a>/gi;
+  let m;
+  while ((m = anchorRegex.exec(html)) !== null) {
+    try {
+      const u = new URL(m[1].trim());
+      const host = u.hostname.toLowerCase();
+      if (BLOCKED_DOMAINS.some((d) => host === d || host.endsWith(`.${d}`))) continue;
+      if (!['http:', 'https:'].includes(u.protocol)) continue;
+      const label = stripHtml(m[2]).slice(0, 80) || u.hostname;
+      const urlStr = u.toString();
+      if (!byUrl.has(urlStr)) byUrl.set(urlStr, label);
+    } catch {
+      // ignore invalid URLs
+    }
+  }
+
+  const rawMatches = html.match(/https?:\/\/[^\s"'<>()]+/gi) || [];
+  for (const raw of rawMatches) {
     try {
       const u = new URL(raw.replace(/[),.;]+$/, ''));
       const host = u.hostname.toLowerCase();
       if (BLOCKED_DOMAINS.some((d) => host === d || host.endsWith(`.${d}`))) continue;
       if (!['http:', 'https:'].includes(u.protocol)) continue;
-      unique.add(u.toString());
+      const urlStr = u.toString();
+      if (!byUrl.has(urlStr)) byUrl.set(urlStr, u.hostname);
     } catch {
       // ignore invalid URLs
     }
   }
-  return Array.from(unique).slice(0, 8);
+
+  return Array.from(byUrl.entries())
+    .slice(0, 15)
+    .map(([url, label]) => ({ label, url }));
 }
 
 function slugify(text) {
@@ -248,6 +268,21 @@ function sanitizeUrl(url, fallback = 'https://assam.gov.in') {
   return fallback;
 }
 
+function normalizeImportantLinks(rawLinks, excludeUrls = []) {
+  if (!Array.isArray(rawLinks)) return [];
+  const seen = new Set(excludeUrls.filter(Boolean));
+  const out = [];
+  for (const item of rawLinks) {
+    const label = String(item?.label || '').trim();
+    const url = sanitizeUrl(item?.url, '');
+    if (!label || !url || seen.has(url)) continue;
+    seen.add(url);
+    out.push({ label, url });
+    if (out.length >= 6) break;
+  }
+  return out;
+}
+
 function buildJobMarkdown(data, existing = null) {
   const nowIso = new Date().toISOString();
   const category = ALLOWED_JOB_CATEGORIES.has(data.category) ? data.category : 'assam-government-jobs';
@@ -293,8 +328,25 @@ function buildJobMarkdown(data, existing = null) {
 
   lines.push(`status: ${yamlStr(data.status || 'open')}`);
   lines.push(`officialWebsite: ${yamlStr(officialWebsite)}`);
-  if (data.applyUrl && /^https?:\/\//i.test(data.applyUrl)) {
-    lines.push(`applyUrl: ${yamlStr(data.applyUrl)}`);
+  const officialNotification = sanitizeUrl(data.officialNotification, '');
+  if (officialNotification) {
+    lines.push(`officialNotification: ${yamlStr(officialNotification)}`);
+  }
+  const applyUrl = sanitizeUrl(data.applyUrl, '');
+  if (applyUrl) {
+    lines.push(`applyUrl: ${yamlStr(applyUrl)}`);
+  }
+  const extraLinks = normalizeImportantLinks(data.importantLinks, [
+    officialWebsite,
+    officialNotification,
+    applyUrl,
+  ]);
+  if (extraLinks.length) {
+    lines.push('importantLinks:');
+    for (const l of extraLinks) {
+      lines.push(`  - label: ${yamlStr(l.label)}`);
+      lines.push(`    url: ${yamlStr(l.url)}`);
+    }
   }
   if (data.ageLimit) lines.push(`ageLimit: ${yamlStr(data.ageLimit)}`);
   if (data.applicationFee) lines.push(`applicationFee: ${yamlStr(data.applicationFee)}`);
@@ -407,11 +459,24 @@ function buildPortalNoticeMarkdown(collection, data, existing = null) {
   }
 
   lines.push(`officialWebsite: ${yamlStr(officialWebsite)}`);
+  const officialNotification = sanitizeUrl(data.officialNotification, '');
+  if (officialNotification) {
+    lines.push(`officialNotification: ${yamlStr(officialNotification)}`);
+  }
   lines.push(`actionLabel: ${yamlStr(data.actionLabel || 'Visit Official Portal')}`);
-  if (data.applyUrl && /^https?:\/\//i.test(data.applyUrl)) {
-    lines.push(`actionUrl: ${yamlStr(data.applyUrl)}`);
-  } else {
-    lines.push(`actionUrl: ${yamlStr(officialWebsite)}`);
+  const actionUrl = sanitizeUrl(data.applyUrl || data.actionUrl, officialWebsite);
+  lines.push(`actionUrl: ${yamlStr(actionUrl)}`);
+  const extraLinks = normalizeImportantLinks(data.importantLinks, [
+    officialWebsite,
+    officialNotification,
+    actionUrl,
+  ]);
+  if (extraLinks.length) {
+    lines.push('importantLinks:');
+    for (const l of extraLinks) {
+      lines.push(`  - label: ${yamlStr(l.label)}`);
+      lines.push(`    url: ${yamlStr(l.url)}`);
+    }
   }
 
   lines.push(`featured: ${existing?.featured ? 'true' : 'false'}`);
@@ -448,7 +513,7 @@ function buildPortalNoticeMarkdown(collection, data, existing = null) {
   return lines.join('\n');
 }
 
-async function generateWithGemini({ title, published, officialUrls, factDigest, existingTitlesList, matchedPost }) {
+async function generateWithGemini({ title, published, labeledLinks, factDigest, existingTitlesList, matchedPost }) {
   const modeBlock = matchedPost
     ? `EXISTING MATCH FOUND ON OUR SITE:
 - Collection: ${matchedPost.collection}
@@ -484,7 +549,7 @@ ${modeBlock}
 
 New Candidate Topic Title: ${title}
 Feed Published Date: ${published}
-Detected Official URLs: ${JSON.stringify(officialUrls)}
+Detected Official & Important Links (use exact URLs from here for Advertisement PDF, Direct Apply Link, Official Website & extra links): ${JSON.stringify(labeledLinks)}
 Extracted Facts Digest (for factual reference only): ${factDigest.slice(0, 3500)}
 
 Return ONLY valid JSON with this structure (no markdown code fences):
@@ -511,8 +576,10 @@ Return ONLY valid JSON with this structure (no markdown code fences):
   "examName": "(for syllabus only) Exam or topic name",
   "amount": "(for scholarships only) Scholarship amount",
   "eligibility": "(for scholarships only) Short eligibility summary",
-  "officialWebsite": "https://official-domain-from-detected-urls",
-  "applyUrl": "Optional https:// action or apply URL",
+  "officialWebsite": "https://official-domain-from-detected-links",
+  "officialNotification": "Direct Advertisement / Official Notification PDF URL from detected links (or omit)",
+  "applyUrl": "Direct Application / Apply Online / Download URL from detected links (or omit)",
+  "importantLinks": [{"label": "Application Form / Admit Card / Syllabus / Corrigendum", "url": "https://exact-url-from-detected-links"}],
   "actionLabel": "(for non-jobs) Visit Official Portal / Download Admit Card / Check Result",
   "ageLimit": "Optional age limit summary",
   "applicationFee": "Optional fee summary",
@@ -639,7 +706,7 @@ async function main() {
     if (processedEntries[entryId] === updatedStamp) continue;
 
     const matchedPost = findMatchingPost(title, null, catalog);
-    const officialUrls = extractOfficialUrls(rawHtml);
+    const labeledLinks = extractLabeledLinks(rawHtml);
     const factDigest = stripHtml(rawHtml);
 
     console.log(
@@ -651,7 +718,7 @@ async function main() {
     const generated = await generateWithGemini({
       title,
       published,
-      officialUrls,
+      labeledLinks,
       factDigest,
       existingTitlesList,
       matchedPost,

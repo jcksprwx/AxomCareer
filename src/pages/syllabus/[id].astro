@@ -41,6 +41,7 @@ const sec = sectionMap[data.sectionType];
   currentPath={`/syllabus/${entry.id}/`}
   extraMeta={data.examName ? [{ label: 'Exam / Topic', value: data.examName }] : []}
   faqs={data.faqs}
+  importantLinks={data.importantLinks}
 >
   {entry.id === 'assam-government-holiday-list-2027' && <AssamHolidayCalendar2027 />}
   <Content />

@@ -34,6 +34,7 @@ const { Content } = await render(entry);
   currentPath={`/admissions/${entry.id}/`}
   extraMeta={data.qualification.length ? [{ label: 'Eligibility', value: data.qualification.join(', ') }] : []}
   faqs={data.faqs}
+  importantLinks={data.importantLinks}
 >
   <Content />
 </NoticeDetailTemplate>
