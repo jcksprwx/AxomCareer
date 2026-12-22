@@ -70,6 +70,13 @@ const BLOCKED_DOMAINS = [
   'linkedin.com',
   'google.com',
   'doubleclick.net',
+  'schema.org',
+  'w3.org',
+  'googleapis.com',
+  'gstatic.com',
+  'cloudflare.com',
+  'jsdelivr.net',
+  'fontawesome.com',
 ];
 
 const GENERIC_TOKENS = new Set([
@@ -95,24 +102,35 @@ function stripHtml(html) {
 }
 
 function extractLabeledLinks(html) {
+  const bodyMatch =
+    html.match(/<div[^>]*class=["'][^"']*post-body[^"']*["'][^>]*>([\s\S]*?)<div[^>]*class=["'][^"']*post-footer/i) ||
+    [null, html];
+  const body = bodyMatch[1] || html;
+
   const byUrl = new Map();
   const anchorRegex = /<a\b[^>]*href=["']([^"']+)["'][^>]*>([\s\S]*?)<\/a>/gi;
   let m;
-  while ((m = anchorRegex.exec(html)) !== null) {
+  while ((m = anchorRegex.exec(body)) !== null) {
     try {
       const u = new URL(m[1].trim());
       const host = u.hostname.toLowerCase();
       if (BLOCKED_DOMAINS.some((d) => host === d || host.endsWith(`.${d}`))) continue;
       if (!['http:', 'https:'].includes(u.protocol)) continue;
-      const label = stripHtml(m[2]).slice(0, 80) || u.hostname;
+      const anchorText = stripHtml(m[2]).slice(0, 60);
+      const beforeText = stripHtml(body.slice(Math.max(0, m.index - 180), m.index)).slice(-70);
+      const combined = anchorText && !/^click\s*here$/i.test(anchorText)
+        ? anchorText
+        : beforeText
+          ? `${beforeText} (${anchorText || 'Link'})`
+          : anchorText || u.hostname;
       const urlStr = u.toString();
-      if (!byUrl.has(urlStr)) byUrl.set(urlStr, label);
+      if (!byUrl.has(urlStr)) byUrl.set(urlStr, combined.slice(0, 100));
     } catch {
       // ignore invalid URLs
     }
   }
 
-  const rawMatches = html.match(/https?:\/\/[^\s"'<>()]+/gi) || [];
+  const rawMatches = body.match(/https?:\/\/[^\s"'<>()]+/gi) || [];
   for (const raw of rawMatches) {
     try {
       const u = new URL(raw.replace(/[),.;]+$/, ''));
@@ -129,6 +147,25 @@ function extractLabeledLinks(html) {
   return Array.from(byUrl.entries())
     .slice(0, 15)
     .map(([url, label]) => ({ label, url }));
+}
+
+async function fetchFullPostHtml(entry, fallbackHtml) {
+  const altUrl = (entry?.link || []).find((l) => l?.rel === 'alternate')?.href;
+  if (!altUrl) return fallbackHtml;
+  try {
+    const res = await fetch(altUrl, {
+      headers: { 'User-Agent': 'Mozilla/5.0 (compatible; JobArchiveBot/1.0)' },
+    });
+    if (res.ok) {
+      const fullHtml = await res.text();
+      if (fullHtml && fullHtml.length > fallbackHtml.length) {
+        return fullHtml;
+      }
+    }
+  } catch {
+    // fallback to feed HTML
+  }
+  return fallbackHtml;
 }
 
 function slugify(text) {
@@ -706,8 +743,9 @@ async function main() {
     if (processedEntries[entryId] === updatedStamp) continue;
 
     const matchedPost = findMatchingPost(title, null, catalog);
-    const labeledLinks = extractLabeledLinks(rawHtml);
-    const factDigest = stripHtml(rawHtml);
+    const fullHtml = await fetchFullPostHtml(entry, rawHtml);
+    const labeledLinks = extractLabeledLinks(fullHtml);
+    const factDigest = stripHtml(fullHtml);
 
     console.log(
       matchedPost
