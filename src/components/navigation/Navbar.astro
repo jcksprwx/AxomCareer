@@ -2,7 +2,23 @@
 import { PRIMARY_NAV, MORE_NAV } from '@/data/navigation';
 import { SITE_CONFIG } from '@/data/site';
 import BrandLogo from '@/components/common/BrandLogo.astro';
-import { Search, Sun, Moon, ChevronDown, Menu, X, Wrench, Palette } from '@lucide/astro';
+import {
+  Search,
+  Sun,
+  Moon,
+  ChevronDown,
+  Menu,
+  X,
+  Wrench,
+  Palette,
+  Briefcase,
+  Building2,
+  Landmark,
+  MapPin,
+  BookOpen,
+  Compass,
+  Sparkles,
+} from '@lucide/astro';
 
 const currentPath = Astro.url.pathname;
 
@@ -10,6 +26,44 @@ function isActive(href: string): boolean {
   if (href === '/') return currentPath === '/';
   return currentPath.startsWith(href);
 }
+
+const JOB_DROPDOWN_ITEMS = [
+  { label: 'Latest Jobs', desc: 'All active recruitments', href: '/jobs/', icon: 'briefcase' },
+  { label: 'Assam Govt Jobs', desc: 'APSC, Police & State Depts', href: '/assam-government-jobs/', icon: 'building' },
+  { label: 'Central Govt Jobs', desc: 'UPSC, SSC, Defence & PSU', href: '/central-government-jobs/', icon: 'landmark' },
+  { label: 'Private Jobs', desc: 'Assam & NE corporate roles', href: '/private-jobs/', icon: 'sparkles' },
+  { label: 'Northeast Jobs', desc: 'Regional NE openings', href: '/northeast-jobs/', icon: 'compass' },
+  { label: 'District-wise Jobs', desc: 'All 35 Assam districts', href: '/districts/', icon: 'pin' },
+] as const;
+
+const TOOLS_DROPDOWN_ITEMS = [
+  { label: 'Age Calculator', desc: 'Exact age on cutoff date', href: '/tools/#age-calculator' },
+  { label: 'Photo & Sign Resizer', desc: 'Live crop & exact px resize', href: '/tools/#resizer' },
+  { label: 'Image Compressor', desc: 'Reduce KB size for portals', href: '/tools/#compressor' },
+  { label: 'Image Combiner', desc: 'Merge photo + signature', href: '/tools/#combiner' },
+  { label: 'Image to PDF', desc: 'Combine scans into PDF', href: '/tools/#img-to-pdf' },
+  { label: 'Resume / CV Maker', desc: 'Print-ready resume with photo', href: '/tools/#resume-maker' },
+] as const;
+
+const DIRECT_NAV = [
+  { label: 'Admit Cards', href: '/admit-cards/' },
+  { label: 'Results', href: '/results/' },
+  { label: 'Answer Keys', href: '/answer-keys/' },
+  { label: 'Admissions', href: '/admissions/' },
+  { label: 'Scholarships', href: '/scholarships/' },
+] as const;
+
+const EXTRA_MORE_NAV = [
+  { label: 'Exam Syllabus', href: '/syllabus/' },
+  { label: 'Study Materials', href: '/study-materials/' },
+  { label: 'Career Guidance', href: '/career-guidance/' },
+  { label: 'About Us', href: '/about/' },
+  { label: 'Contact Us', href: '/contact/' },
+] as const;
+
+const jobsActive = ['/jobs/', '/assam-government-jobs/', '/central-government-jobs/', '/private-jobs/', '/northeast-jobs/', '/districts/'].some((p) =>
+  isActive(p)
+);
 ---
 
 <header
@@ -35,27 +89,141 @@ function isActive(href: string): boolean {
     </a>
 
     <!-- Desktop Navigation -->
-    <nav class="hidden items-center gap-0.5 xl:flex" aria-label="Main Navigation">
+    <nav class="hidden items-center gap-1 xl:flex" aria-label="Main Navigation">
+      <!-- Home -->
+      <a
+        href="/"
+        class:list={[
+          'nav-hover-link relative inline-flex items-center rounded-lg px-2.5 py-2 text-sm whitespace-nowrap transition-all duration-200',
+          isActive('/')
+            ? 'bg-blue-50 font-semibold text-blue-700 dark:bg-blue-950/60 dark:text-blue-300'
+            : 'font-medium text-slate-700 hover:bg-slate-100/90 hover:text-[#0F2342] dark:text-slate-300 dark:hover:bg-slate-800/80 dark:hover:text-white',
+        ]}
+        aria-current={isActive('/') ? 'page' : undefined}
+      >
+        Home
+      </a>
+
+      <!-- Tools (2nd Position) with Hover/Click Dropdown -->
+      <div class="relative" data-nav-dropdown>
+        <a
+          href="/tools/"
+          data-dropdown-trigger
+          aria-expanded="false"
+          aria-haspopup="true"
+          class:list={[
+            'inline-flex items-center gap-1.5 rounded-lg px-2.5 py-2 text-sm whitespace-nowrap transition-all duration-200 hover:-translate-y-0.5 hover:shadow-xs',
+            isActive('/tools/')
+              ? 'bg-teal-600 font-semibold text-white dark:bg-teal-500 dark:text-slate-950'
+              : 'border border-teal-200 bg-teal-50/90 font-semibold text-teal-800 hover:border-teal-300 hover:bg-teal-100 dark:border-teal-800 dark:bg-teal-950/60 dark:text-teal-300 dark:hover:bg-teal-900/70',
+          ]}
+          aria-current={isActive('/tools/') ? 'page' : undefined}
+        >
+          <Wrench class="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+          <span>Tools</span>
+          <ChevronDown class="h-3.5 w-3.5 opacity-80 transition-transform duration-200" data-dropdown-chevron />
+        </a>
+
+        <div
+          data-dropdown-panel
+          class="invisible pointer-events-none absolute left-0 mt-2 w-72 origin-top-left translate-y-2 scale-95 rounded-2xl border border-slate-200/90 bg-white p-2 opacity-0 shadow-xl ring-1 ring-slate-900/5 transition-all duration-200 dark:border-slate-800 dark:bg-slate-900 dark:ring-white/10"
+          role="menu"
+        >
+          <div class="px-2.5 py-1.5 text-[10px] font-bold uppercase tracking-wider text-teal-600 dark:text-teal-400">
+            Free Candidate Utilities
+          </div>
+          <div class="grid grid-cols-1 gap-0.5">
+            {
+              TOOLS_DROPDOWN_ITEMS.map((tool) => (
+                <a
+                  href={tool.href}
+                  role="menuitem"
+                  class="group flex flex-col rounded-xl px-3 py-2 transition-all duration-150 hover:translate-x-0.5 hover:bg-teal-50/80 dark:hover:bg-teal-950/40"
+                >
+                  <span class="text-xs font-semibold text-[#0F2342] group-hover:text-teal-700 dark:text-white dark:group-hover:text-teal-300">
+                    {tool.label}
+                  </span>
+                  <span class="text-[11px] text-slate-500 dark:text-slate-400">{tool.desc}</span>
+                </a>
+              ))
+            }
+          </div>
+        </div>
+      </div>
+
+      <!-- Jobs Mega Dropdown -->
+      <div class="relative" data-nav-dropdown>
+        <button
+          type="button"
+          data-dropdown-trigger
+          aria-expanded="false"
+          aria-haspopup="true"
+          class:list={[
+            'nav-hover-link relative inline-flex items-center gap-1 rounded-lg px-2.5 py-2 text-sm whitespace-nowrap transition-all duration-200',
+            jobsActive
+              ? 'bg-blue-50 font-semibold text-blue-700 dark:bg-blue-950/60 dark:text-blue-300'
+              : 'font-medium text-slate-700 hover:bg-slate-100/90 hover:text-[#0F2342] dark:text-slate-300 dark:hover:bg-slate-800/80 dark:hover:text-white',
+          ]}
+        >
+          <span>Jobs</span>
+          <ChevronDown class="h-3.5 w-3.5 transition-transform duration-200" data-dropdown-chevron />
+        </button>
+
+        <div
+          data-dropdown-panel
+          class="invisible pointer-events-none absolute left-0 mt-2 w-[420px] origin-top-left translate-y-2 scale-95 rounded-2xl border border-slate-200/90 bg-white p-2.5 opacity-0 shadow-xl ring-1 ring-slate-900/5 transition-all duration-200 dark:border-slate-800 dark:bg-slate-900 dark:ring-white/10"
+          role="menu"
+        >
+          <div class="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+            Recruitment Categories
+          </div>
+          <div class="mt-1 grid grid-cols-2 gap-1">
+            {
+              JOB_DROPDOWN_ITEMS.map((item) => (
+                <a
+                  href={item.href}
+                  role="menuitem"
+                  class:list={[
+                    'group flex items-start gap-2.5 rounded-xl p-2.5 transition-all duration-150 hover:translate-x-0.5',
+                    isActive(item.href)
+                      ? 'bg-blue-50 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300'
+                      : 'hover:bg-slate-100/90 dark:hover:bg-slate-800/80',
+                  ]}
+                >
+                  <span class="mt-0.5 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-700 transition-colors group-hover:bg-blue-600 group-hover:text-white dark:bg-blue-950/60 dark:text-blue-300">
+                    {item.icon === 'briefcase' && <Briefcase class="h-3.5 w-3.5" />}
+                    {item.icon === 'building' && <Building2 class="h-3.5 w-3.5" />}
+                    {item.icon === 'landmark' && <Landmark class="h-3.5 w-3.5" />}
+                    {item.icon === 'sparkles' && <Sparkles class="h-3.5 w-3.5" />}
+                    {item.icon === 'compass' && <Compass class="h-3.5 w-3.5" />}
+                    {item.icon === 'pin' && <MapPin class="h-3.5 w-3.5" />}
+                  </span>
+                  <span class="flex flex-col">
+                    <span class="text-xs font-semibold text-[#0F2342] dark:text-white">{item.label}</span>
+                    <span class="text-[11px] leading-snug text-slate-500 dark:text-slate-400">{item.desc}</span>
+                  </span>
+                </a>
+              ))
+            }
+          </div>
+        </div>
+      </div>
+
+      <!-- Direct Category Links -->
       {
-        PRIMARY_NAV.map((item) => {
-          const isTools = item.href === '/tools/';
+        DIRECT_NAV.map((item) => {
           const active = isActive(item.href);
           return (
             <a
               href={item.href}
               class:list={[
-                'inline-flex items-center gap-1.5 rounded-lg px-2 py-2 text-sm whitespace-nowrap transition-colors',
-                isTools
-                  ? active
-                    ? 'bg-teal-600 font-semibold text-white dark:bg-teal-500 dark:text-slate-950'
-                    : 'border border-teal-200 bg-teal-50 font-semibold text-teal-800 hover:bg-teal-100 dark:border-teal-800 dark:bg-teal-950/60 dark:text-teal-300 dark:hover:bg-teal-900/60'
-                  : active
-                    ? 'bg-blue-50 font-medium text-blue-700 dark:bg-blue-950/60 dark:text-blue-300'
-                    : 'font-medium text-slate-700 hover:bg-slate-100 hover:text-[#0F2342] dark:text-slate-300 dark:hover:bg-slate-800/80 dark:hover:text-white',
+                'nav-hover-link relative inline-flex items-center rounded-lg px-2.5 py-2 text-sm whitespace-nowrap transition-all duration-200',
+                active
+                  ? 'bg-blue-50 font-semibold text-blue-700 dark:bg-blue-950/60 dark:text-blue-300'
+                  : 'font-medium text-slate-700 hover:bg-slate-100/90 hover:text-[#0F2342] dark:text-slate-300 dark:hover:bg-slate-800/80 dark:hover:text-white',
               ]}
               aria-current={active ? 'page' : undefined}
             >
-              {isTools && <Wrench class="h-3.5 w-3.5 shrink-0" aria-hidden="true" />}
               <span>{item.label}</span>
             </a>
           );
@@ -63,37 +231,43 @@ function isActive(href: string): boolean {
       }
 
       <!-- More Dropdown -->
-      <div class="relative" id="more-dropdown-container">
+      <div class="relative" data-nav-dropdown>
         <button
           id="more-dropdown-btn"
           type="button"
-          class="inline-flex items-center gap-1 rounded-lg px-2.5 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100 hover:text-[#0F2342] dark:text-slate-300 dark:hover:bg-slate-800/80 dark:hover:text-white"
+          data-dropdown-trigger
+          class="nav-hover-link relative inline-flex items-center gap-1 rounded-lg px-2.5 py-2 text-sm font-medium text-slate-700 transition-all duration-200 hover:bg-slate-100/90 hover:text-[#0F2342] dark:text-slate-300 dark:hover:bg-slate-800/80 dark:hover:text-white"
           aria-expanded="false"
           aria-haspopup="true"
         >
           <span>More</span>
-          <ChevronDown class="h-4 w-4 transition-transform duration-200" id="more-dropdown-icon" />
+          <ChevronDown class="h-3.5 w-3.5 transition-transform duration-200" data-dropdown-chevron />
         </button>
 
         <div
           id="more-dropdown-menu"
-          class="invisible absolute right-0 mt-2 w-56 origin-top-right scale-95 rounded-xl border border-slate-200 bg-white p-1.5 opacity-0 shadow-lg transition-all duration-150 dark:border-slate-800 dark:bg-slate-900"
+          data-dropdown-panel
+          class="invisible pointer-events-none absolute right-0 mt-2 w-60 origin-top-right translate-y-2 scale-95 rounded-2xl border border-slate-200/90 bg-white p-2 opacity-0 shadow-xl ring-1 ring-slate-900/5 transition-all duration-200 dark:border-slate-800 dark:bg-slate-900 dark:ring-white/10"
           role="menu"
           aria-labelledby="more-dropdown-btn"
         >
+          <div class="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+            Resources &amp; Portal
+          </div>
           {
-            MORE_NAV.map((item) => (
+            EXTRA_MORE_NAV.map((item) => (
               <a
                 href={item.href}
                 role="menuitem"
                 class:list={[
-                  'block rounded-lg px-3 py-2 text-sm font-medium transition-colors',
+                  'flex items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold transition-all duration-150 hover:translate-x-0.5',
                   isActive(item.href)
                     ? 'bg-blue-50 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300'
-                    : 'text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800',
+                    : 'text-slate-700 hover:bg-slate-100/90 dark:text-slate-300 dark:hover:bg-slate-800',
                 ]}
               >
-                {item.label}
+                <BookOpen class="h-3.5 w-3.5 text-slate-400" />
+                <span>{item.label}</span>
               </a>
             ))
           }
@@ -113,8 +287,8 @@ function isActive(href: string): boolean {
       >
         <Search class="h-4 w-4" />
         <span class="hidden sm:inline">Search</span>
-        <kbd class="hidden rounded border border-slate-200 bg-white px-1.5 py-0.5 text-[10px] font-semibold text-slate-400 dark:border-slate-700 dark:bg-slate-800 lg:inline-block">
-          Ctrl K
+        <kbd class="hidden whitespace-nowrap rounded border border-slate-200 bg-white px-1.5 py-0.5 text-[10px] font-semibold text-slate-400 dark:border-slate-700 dark:bg-slate-800 lg:inline-block">
+          Ctrl+K
         </kbd>
       </button>
 
@@ -350,26 +524,68 @@ function isActive(href: string): boolean {
       }
     }
 
-    if (moreBtn && moreMenu) {
-      moreBtn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        const isOpen = moreBtn.getAttribute('aria-expanded') === 'true';
-        setDropdown(!isOpen);
-      });
+    // Unified hover + click dropdowns for desktop navigation
+    const dropdownContainers = Array.from(document.querySelectorAll('[data-nav-dropdown]'));
 
-      document.addEventListener('click', (e) => {
-        const container = document.getElementById('more-dropdown-container');
-        if (container && !container.contains(e.target)) {
-          setDropdown(false);
-        }
-      });
+    function setContainerDropdown(container, open) {
+      const trigger = container.querySelector('[data-dropdown-trigger]');
+      const panel = container.querySelector('[data-dropdown-panel]');
+      const chevron = container.querySelector('[data-dropdown-chevron]');
+      if (!trigger || !panel) return;
 
-      document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape') {
-          setDropdown(false);
-        }
-      });
+      if (open) {
+        dropdownContainers.forEach((other) => {
+          if (other !== container) setContainerDropdown(other, false);
+        });
+      }
+
+      trigger.setAttribute('aria-expanded', String(open));
+      if (open) {
+        panel.classList.remove('invisible', 'pointer-events-none', 'opacity-0', 'scale-95', 'translate-y-2');
+        panel.classList.add('visible', 'pointer-events-auto', 'opacity-100', 'scale-100', 'translate-y-0');
+        chevron?.classList.add('rotate-180');
+      } else {
+        panel.classList.add('invisible', 'pointer-events-none', 'opacity-0', 'scale-95', 'translate-y-2');
+        panel.classList.remove('visible', 'pointer-events-auto', 'opacity-100', 'scale-100', 'translate-y-0');
+        chevron?.classList.remove('rotate-180');
+      }
     }
+
+    dropdownContainers.forEach((container) => {
+      let closeTimer = 0;
+      const trigger = container.querySelector('[data-dropdown-trigger]');
+
+      container.addEventListener('mouseenter', () => {
+        if (closeTimer) window.clearTimeout(closeTimer);
+        setContainerDropdown(container, true);
+      });
+
+      container.addEventListener('mouseleave', () => {
+        closeTimer = window.setTimeout(() => setContainerDropdown(container, false), 130);
+      });
+
+      if (trigger && trigger.tagName === 'BUTTON') {
+        trigger.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const isOpen = trigger.getAttribute('aria-expanded') === 'true';
+          setContainerDropdown(container, !isOpen);
+        });
+      }
+    });
+
+    document.addEventListener('click', (e) => {
+      dropdownContainers.forEach((container) => {
+        if (!container.contains(e.target)) {
+          setContainerDropdown(container, false);
+        }
+      });
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        dropdownContainers.forEach((container) => setContainerDropdown(container, false));
+      }
+    });
 
     // Color Theme Picker
     const colorBtn = document.getElementById('color-theme-btn');
