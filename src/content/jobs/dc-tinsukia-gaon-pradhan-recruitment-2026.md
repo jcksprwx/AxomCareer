@@ -1,71 +1,60 @@
 ---
-title: "DC Tinsukia Recruitment 2026 – 14 Gaon Pradhan Posts"
-organization: "Office of the District Commissioner, Tinsukia & Co-DC, Sadiya"
+title: "DC Tinsukia Recruitment 2027 – 30 Gaon Pradhan Posts"
+organization: "Office of the District Commissioner, Tinsukia"
 category: "assam-government-jobs"
-location: "Tinsukia (Assam)"
+location: "Tinsukia, Assam"
 districts:
   - "tinsukia"
-vacancies: 14
+vacancies: "30"
 qualification:
   - "Class 10 Pass"
-salary: "₹14,000 per month"
+salary: "As per government rules"
 publishedAt: "2026-12-11"
-updatedAt: "2026-12-12"
+updatedAt: "2026-12-22"
 applicationStart: "2026-12-11"
-applicationEnd: "2027-01-08"
+applicationEnd: "2027-01-13"
+examDate: "To be notified later"
 status: "open"
-officialWebsite: "https://tinsukia.assam.gov.in"
-ageLimit: "Minimum 30 years as on 01-01-2027"
-applicationFee: "Refer to official DC Tinsukia notification on tinsukia.assam.gov.in"
+officialWebsite: "https://assam.gov.in"
+ageLimit: "Minimum 30 years as per guidelines"
+applicationFee: "Nil"
 selectionProcess:
-  - "Verification of Applications & Local Residency"
-  - "Interview / Selection as per District Administration Rules"
+  - "Application Scrutiny"
+  - "Interview / Document Verification"
 importantDates:
-  - label: "Application Start Date"
-    date: "11 Dec 2026"
-  - label: "Last Date to Apply (Offline)"
-    date: "08 Jan 2027 (5:00 PM)"
+  - label: "Last Date"
+    date: "13 Jan 2027"
 vacancyBreakdown:
-  - postName: "Gaon Pradhan – Tinsukia Revenue Circle"
-    vacancies: 3
-    qualification: "Class 10 (HSLC) Pass + Permanent Resident of concerned village/lot"
-    payScale: "₹14,000/month"
-  - postName: "Gaon Pradhan – Sadiya Revenue Circle"
-    vacancies: 7
-    qualification: "Class 10 (HSLC) Pass + Permanent Resident of concerned village/lot"
-    payScale: "₹14,000/month"
-  - postName: "Gaon Pradhan – Doomdooma (Part) Revenue Circle"
-    vacancies: 4
-    qualification: "Class 10 (HSLC) Pass + Permanent Resident of concerned village/lot"
-    payScale: "₹14,000/month"
+  - postName: "Gaon Pradhan"
+    vacancies: 30
+    qualification: "Class 10 Pass"
 requiredDocuments:
-  - "Prescribed Application Form & Passport-size Photographs"
-  - "HSLC (Class 10) Pass Certificate & Mark Sheet"
-  - "Age Proof & Permanent Residence Proof of the concerned village/lot"
+  - "Educational certificates"
+  - "Age proof certificate"
+  - "Address proof"
 faqs:
-  - question: "What is the last date for DC Tinsukia Gaon Pradhan Recruitment 2026?"
-    answer: "Offline applications must reach the designated office on or before 8 January 2027 up to 5:00 PM."
-  - question: "What is the minimum age and pay scale?"
-    answer: "Candidates must be at least 30 years old as on 1 January 2027, and the remuneration is ₹14,000 per month."
+  - question: "What is the total number of vacancies for DC Tinsukia Gaon Pradhan Recruitment?"
+    answer: "There are a total of 30 vacancies available for the Gaon Pradhan posts."
+  - question: "What is the minimum qualification required?"
+    answer: "Candidates must have passed Class 10 from a recognized board."
 featured: false
 verified: true
 isDemo: false
 tags:
-  - "DC Tinsukia"
-  - "Tinsukia"
-  - "Sadiya"
-  - "Doomdooma"
+  - "DC Tinsukia Recruitment"
   - "Gaon Pradhan"
-  - "Class 10 Pass"
-description: "Office of the District Commissioner, Tinsukia recruitment 2026 for 14 Gaon Pradhan posts across Tinsukia, Sadiya, and Doomdooma Revenue Circles. Salary ₹14,000/month. Last date: 8 Jan 2027."
+  - "Assam Government Jobs"
+  - "Tinsukia Jobs"
+description: "Apply for DC Tinsukia Recruitment 2027 for 30 Gaon Pradhan posts. Check eligibility, last date, and application process."
 ---
 
 ## Recruitment Overview
 
-The **Office of the District Commissioner, Tinsukia** (and the Office of the Co-District Commissioner, Sadiya) has invited offline applications for **14 Gaon Pradhan** posts across three revenue circles in **Tinsukia district, Assam** (**Tinsukia**: 3, **Sadiya**: 7, **Doomdooma Part**: 4) at **₹14,000/- per month**.
+The Office of the District Commissioner, Tinsukia has announced 30 vacancies for Gaon Pradhan positions across various circles under Tinsukia district. Eligible candidates meeting the criteria can submit their offline applications before the final deadline.
 
 ## How to Apply
 
-1. Visit the official Tinsukia district portal (`tinsukia.assam.gov.in`) to check the exact village/lot list, prescribed application format, and submission address.
-2. Fill out the application form and attach self-attested copies of your HSLC certificate, age proof, and permanent residence proof for the concerned lot/village.
-3. Submit the offline application on or before **8 January 2027 (5:00 PM)**.
+1. Check the official employment notification released by DC Tinsukia.
+2. Verify your eligibility for the Gaon Pradhan post.
+3. Fill out the application form with required details and attach necessary documents.
+4. Submit the application to the designated office address before the last date.
