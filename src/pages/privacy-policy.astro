@@ -5,7 +5,7 @@ import { SITE_CONFIG } from '@/data/site';
 import { buildBreadcrumbSchema } from '@/utils/seo';
 
 const breadcrumbs = [{ name: 'Privacy Policy', url: '/privacy-policy/' }];
-const lastUpdated = 'December 14, 2026';
+const lastUpdated = 'December 23, 2026';
 ---
 
 <BaseLayout
@@ -53,17 +53,33 @@ const lastUpdated = 'December 14, 2026';
           through your browser settings.
         </p>
 
-        <h2>4. Log Files, Cookies &amp; Third-Party Services</h2>
+        <h2>4. Log Files, Cookies &amp; Google AdSense</h2>
         <p>
           Our static hosting provider (Cloudflare Pages) may process standard, non-identifying technical
           request metadata (such as IP address, browser type, and timestamp) strictly for security,
           DDoS protection, and delivery performance.
         </p>
         <p>
-          If third-party analytics or advertising partners (such as Google AdSense) are enabled in the
-          future, they may use cookies or web beacons to measure traffic or serve relevant ads. Users
-          can manage or disable cookies through their browser settings or opt out via Google's Ads
-          Settings.
+          We use <strong>Google AdSense</strong> (a third-party advertising service provided by Google)
+          to display advertisements on {SITE_CONFIG.name}. Third-party vendors, including Google, use
+          cookies to serve ads based on a user's prior visits to this website or other websites.
+          Google's use of advertising cookies enables it and its partners to serve ads to users based
+          on their visit to {SITE_CONFIG.name} and/or other sites on the Internet.
+        </p>
+        <p>
+          Users may opt out of personalized advertising by visiting{' '}
+          <a href="https://adssettings.google.com" target="_blank" rel="noopener noreferrer">
+            Google Ads Settings
+          </a>{' '}
+          or learn more about how Google uses information from sites that use its services at{' '}
+          <a
+            href="https://policies.google.com/technologies/partner-sites"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Google Partner Sites Policy
+          </a>
+          . You can also manage or disable cookies through your browser settings.
         </p>
 
         <h2>5. External Official Links</h2>
