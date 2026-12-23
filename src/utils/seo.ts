@@ -28,8 +28,11 @@ export function buildWebsiteSchema() {
   return {
     '@context': 'https://schema.org',
     '@type': 'WebSite',
+    '@id': `${SITE_CONFIG.url}/#website`,
     name: SITE_CONFIG.name,
-    url: SITE_CONFIG.url,
+    alternateName: ['jobarchive.in', 'JobArchive.in'],
+    url: `${SITE_CONFIG.url}/`,
+    inLanguage: 'en-IN',
     description: SITE_CONFIG.description,
     potentialAction: {
       '@type': 'SearchAction',
@@ -47,8 +50,8 @@ export function buildOrganizationSchema() {
     '@context': 'https://schema.org',
     '@type': 'Organization',
     name: SITE_CONFIG.name,
-    url: SITE_CONFIG.url,
-    logo: `${SITE_CONFIG.url}/favicon.svg`,
+    url: `${SITE_CONFIG.url}/`,
+    logo: `${SITE_CONFIG.url}/favicon-192x192.png`,
     sameAs: Object.values(SITE_CONFIG.social),
   };
 }
@@ -81,7 +84,7 @@ export function buildArticleSchema(params: {
       name: SITE_CONFIG.name,
       logo: {
         '@type': 'ImageObject',
-        url: `${SITE_CONFIG.url}/favicon.svg`,
+        url: `${SITE_CONFIG.url}/favicon-192x192.png`,
       },
     },
     articleSection: params.section ?? 'Recruitment',

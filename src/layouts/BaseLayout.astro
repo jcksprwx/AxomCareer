@@ -39,6 +39,9 @@ const canonicalUrl = canonical ?? buildCanonicalUrl(Astro.url.pathname);
     <link rel="canonical" href={canonicalUrl} />
     <link rel="sitemap" type="application/xml" title="Sitemap" href="/sitemap.xml" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png" />
+    <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <meta name="theme-color" content="#0F2342" />
     <meta
       name="robots"
@@ -64,13 +67,13 @@ const canonicalUrl = canonical ?? buildCanonicalUrl(Astro.url.pathname);
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonicalUrl} />
-    <meta property="og:image" content={`${SITE_CONFIG.url}/favicon.svg`} />
+    <meta property="og:image" content={`${SITE_CONFIG.url}/favicon-192x192.png`} />
 
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={fullTitle} />
     <meta name="twitter:description" content={description} />
-    <meta name="twitter:image" content={`${SITE_CONFIG.url}/favicon.svg`} />
+    <meta name="twitter:image" content={`${SITE_CONFIG.url}/favicon-192x192.png`} />
 
     <!-- Fonts: Inter -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
