@@ -8,6 +8,7 @@ export const SITE_CONFIG = {
   locale: 'en_IN',
   author: 'Madhav',
   email: 'admin@jobarchive.in',
+  adsensePublisherId: 'ca-pub-2583189647218158',
   disclaimer:
     'JobArchive (jobarchive.in) is an independent career and educational information portal. We are NOT affiliated with, endorsed by, or an official website of the Government of Assam, Government of India, or any recruitment board. Always verify details from the official notification and official portal linked in every post.',
   social: {

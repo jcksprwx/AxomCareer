@@ -44,6 +44,18 @@ const canonicalUrl = canonical ?? buildCanonicalUrl(Astro.url.pathname);
       name="robots"
       content={noindex ? 'noindex, nofollow' : 'index, follow, max-image-preview:large'}
     />
+    {
+      !noindex && SITE_CONFIG.adsensePublisherId && (
+        <>
+          <meta name="google-adsense-account" content={SITE_CONFIG.adsensePublisherId} />
+          <script
+            async
+            src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${SITE_CONFIG.adsensePublisherId}`}
+            crossorigin="anonymous"
+          />
+        </>
+      )
+    }
 
     <!-- Open Graph -->
     <meta property="og:type" content={ogType} />
