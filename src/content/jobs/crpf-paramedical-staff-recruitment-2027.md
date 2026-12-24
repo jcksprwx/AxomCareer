@@ -15,7 +15,7 @@ applicationEnd: "2027-01-30"
 status: "open"
 officialWebsite: "https://www.crpf.gov.in/"
 officialNotification: "https://rect.crpf.gov.in/Upload/Recruitment/NOTICE_FOR_RECRUITMENT_OF_PARA_MEDICAL_STAFF_IN_CRPF_340122026-630.pdf"
-applyUrl: "https://rect.crpf.gov.in/Upload/Recruitment/NOTICE_FOR_RECRUITMENT_OF_PARA_MEDICAL_STAFF_IN_CRPF_340122026-630.pdf"
+applyUrl: "https://rect.crpf.gov.in/"
 ageLimit: "Maximum 30 years depending on the post as of 30th January 2027 or 1st January 2027."
 applicationFee: "Rs. 200/-"
 selectionProcess:
