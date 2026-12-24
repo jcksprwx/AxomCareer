@@ -31,6 +31,7 @@ jobs:
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           MAX_POSTS_PER_RUN: ${{ github.event.inputs.max_posts || '6' }}
+          TELEGRAM_QUEUE_PATH: /tmp/telegram-queue.json
         run: node scripts/auto-discover-posts.mjs
 
       - name: Validate Astro schema, TypeScript & Build
@@ -49,3 +50,11 @@ jobs:
           git commit -m "chore: auto-publish new/updated notifications ($(date +%Y-%m-%d))"
           git pull --rebase origin main
           git push origin main
+
+      - name: Post new/updated articles to Telegram Channel
+        if: success()
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          TELEGRAM_QUEUE_PATH: /tmp/telegram-queue.json
+        run: node scripts/notify-telegram.mjs
