@@ -1,7 +1,10 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 
-const BOT_TOKEN = (process.env.TELEGRAM_BOT_TOKEN || '').trim();
+const BOT_TOKEN = (process.env.TELEGRAM_BOT_TOKEN || '')
+  .trim()
+  .replace(/^https?:\/\/api\.telegram\.org\/bot/i, '')
+  .replace(/^bot(?=\d+:)/i, '');
 const CHAT_ID = (process.env.TELEGRAM_CHAT_ID || '').trim();
 const QUEUE_PATH = (process.env.TELEGRAM_QUEUE_PATH || '/tmp/telegram-queue.json').trim();
 const PUSH_LATEST_POST = process.env.PUSH_LATEST_POST === 'true';
