@@ -21,7 +21,8 @@ updatedAt: "2026-12-23T18:30:53.933Z"
 applicationStart: "2026-12-22"
 applicationEnd: "2026-12-31"
 status: "open"
-officialWebsite: "https://assam.gov.in"
+officialWebsite: "https://iciskill.in/"
+applyUrl: "mailto:info@iciskill.in"
 ageLimit: "35 to 45 years"
 applicationFee: "Nil"
 selectionProcess:
@@ -70,10 +71,10 @@ description: "Apply for Institute of Computer & Infotech Recruitment 2026 for 10
 
 ## Recruitment Overview
 
-Institute of Computer & Infotech (ICI) has issued an official recruitment notification for 10 vacancies including Manager, Faculty, Anchor, and other posts. Interested candidates meeting the eligibility criteria can apply online before the deadline of 31st December 2026.
+Institute of Computer & Infotech (ICI) has issued a recruitment notification for 10 vacancies including Manager, Faculty, Anchor, and Mobilisation Executive posts. Interested candidates meeting the eligibility criteria can submit their application via email or WhatsApp before the deadline of 31st December 2026.
 
 ## How to Apply
 
-1. Review the eligibility requirements for your desired post from the official notification.
-2. Prepare your resume and supporting educational/experience documents.
-3. Submit your application online before 31st December 2026.
+1. Review the eligibility requirements for your desired post.
+2. Prepare your updated CV/resume along with self-attested copies of educational certificates, experience certificates, and relevant documents.
+3. Send your application to the prescribed email ID **info@iciskill.in** or WhatsApp No. **9706702081** on or before **31st December 2026**.
