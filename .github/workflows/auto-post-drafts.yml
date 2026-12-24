@@ -7,6 +7,11 @@ on:
         description: 'Maximum new/updated posts per run'
         required: false
         default: '6'
+      push_latest_to_telegram:
+        description: 'Only push the latest post on the site to Telegram (test)'
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -28,6 +33,7 @@ jobs:
         run: npm ci
 
       - name: Discover new or updated posts & generate original Markdown
+        if: ${{ github.event.inputs.push_latest_to_telegram != 'true' }}
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           MAX_POSTS_PER_RUN: ${{ github.event.inputs.max_posts || '6' }}
@@ -35,9 +41,11 @@ jobs:
         run: node scripts/auto-discover-posts.mjs
 
       - name: Validate Astro schema, TypeScript & Build
+        if: ${{ github.event.inputs.push_latest_to_telegram != 'true' }}
         run: npm run check && npm run build
 
       - name: Commit and push directly to main if posts were added or updated
+        if: ${{ github.event.inputs.push_latest_to_telegram != 'true' }}
         run: |
           if [ -z "$(git status --porcelain src/content scripts/auto-post-state.json)" ]; then
             echo "No new or updated posts."
@@ -57,4 +65,5 @@ jobs:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           TELEGRAM_QUEUE_PATH: /tmp/telegram-queue.json
+          PUSH_LATEST_POST: ${{ github.event.inputs.push_latest_to_telegram == 'true' && 'true' || 'false' }}
         run: node scripts/notify-telegram.mjs

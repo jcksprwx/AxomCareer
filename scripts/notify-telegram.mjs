@@ -1,8 +1,20 @@
 import fs from 'node:fs/promises';
+import path from 'node:path';
 
 const BOT_TOKEN = (process.env.TELEGRAM_BOT_TOKEN || '').trim();
 const CHAT_ID = (process.env.TELEGRAM_CHAT_ID || '').trim();
 const QUEUE_PATH = (process.env.TELEGRAM_QUEUE_PATH || '/tmp/telegram-queue.json').trim();
+const PUSH_LATEST_POST = process.env.PUSH_LATEST_POST === 'true';
+
+const COLLECTIONS = [
+  'jobs',
+  'admit-cards',
+  'results',
+  'answer-keys',
+  'admissions',
+  'scholarships',
+  'syllabus',
+];
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -77,6 +89,53 @@ async function sendTelegramMessage(item) {
   }
 }
 
+function extractField(raw, field) {
+  const m = raw.match(new RegExp(`^${field}:\\s*["']?(.+?)["']?\\s*$`, 'm'));
+  return m ? m[1].replace(/^["']|["']$/g, '').trim() : '';
+}
+
+async function getLatestPostItem() {
+  const contentRoot = path.resolve('src/content');
+  let latest = null;
+
+  for (const col of COLLECTIONS) {
+    const dir = path.join(contentRoot, col);
+    let files = [];
+    try {
+      files = await fs.readdir(dir);
+    } catch {
+      continue;
+    }
+
+    for (const file of files) {
+      if (!file.endsWith('.md') && !file.endsWith('.mdx')) continue;
+      const raw = await fs.readFile(path.join(dir, file), 'utf8');
+      if (extractField(raw, 'draft') === 'true') continue;
+      const slug = file.replace(/\.(md|mdx)$/i, '');
+      const updatedAt = extractField(raw, 'updatedAt') || extractField(raw, 'publishedAt') || '1970-01-01';
+      const ts = Date.parse(updatedAt) || 0;
+
+      if (!latest || ts > latest.ts) {
+        latest = {
+          ts,
+          action: 'create',
+          collection: col,
+          slug,
+          title: extractField(raw, 'title') || slug,
+          organization: extractField(raw, 'organization'),
+          vacancies: extractField(raw, 'vacancies'),
+          lastDate: extractField(raw, 'applicationEnd') || extractField(raw, 'lastDate'),
+          examDate: extractField(raw, 'examDate'),
+          applyUrl: extractField(raw, 'applyUrl') || extractField(raw, 'actionUrl'),
+          url: `https://jobarchive.in/${col}/${slug}/`,
+        };
+      }
+    }
+  }
+
+  return latest ? [latest] : [];
+}
+
 async function main() {
   if (!BOT_TOKEN || !CHAT_ID) {
     console.log('TELEGRAM_BOT_TOKEN or TELEGRAM_CHAT_ID not configured; skipping Telegram notification.');
@@ -84,13 +143,17 @@ async function main() {
   }
 
   let items = [];
-  try {
-    const raw = await fs.readFile(QUEUE_PATH, 'utf8');
-    const parsed = JSON.parse(raw);
-    if (Array.isArray(parsed)) items = parsed;
-  } catch {
-    console.log('No Telegram queue file found; nothing to post.');
-    return;
+  if (PUSH_LATEST_POST) {
+    items = await getLatestPostItem();
+  } else {
+    try {
+      const raw = await fs.readFile(QUEUE_PATH, 'utf8');
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) items = parsed;
+    } catch {
+      console.log('No Telegram queue file found; nothing to post.');
+      return;
+    }
   }
 
   if (!items.length) {
