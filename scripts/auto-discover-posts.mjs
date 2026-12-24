@@ -803,7 +803,6 @@ async function main() {
     .join('\n');
 
   let changedCount = 0;
-  const publishedItems = [];
 
   for (const entry of entries) {
     if (changedCount >= MAX_POSTS_PER_RUN) break;
@@ -855,19 +854,6 @@ async function main() {
 
       await fs.writeFile(matchedPost.filePath, markdown, 'utf8');
       changedCount += 1;
-      const resolved = resolveUrls({ data: generated, existing: matchedPost, labeledLinks });
-      publishedItems.push({
-        action: 'update',
-        collection: col,
-        slug: matchedPost.slug,
-        title: generated.title || matchedPost.title,
-        organization: generated.organization || matchedPost.organization || '',
-        vacancies: generated.vacancies ? String(generated.vacancies) : '',
-        lastDate: generated.applicationEnd || generated.lastDate || '',
-        examDate: generated.examDate || '',
-        applyUrl: resolved.applyUrl || '',
-        url: `https://jobarchive.in/${col}/${matchedPost.slug}/`,
-      });
       console.log(`  Updated existing post: src/content/${col}/${matchedPost.slug}.md (${generated.reason || 'new data'})`);
       continue;
     }
@@ -908,19 +894,6 @@ async function main() {
     });
 
     changedCount += 1;
-    const resolved = resolveUrls({ data: generated, existing: null, labeledLinks });
-    publishedItems.push({
-      action: 'create',
-      collection,
-      slug,
-      title: generated.title || title,
-      organization: generated.organization || '',
-      vacancies: generated.vacancies ? String(generated.vacancies) : '',
-      lastDate: generated.applicationEnd || generated.lastDate || '',
-      examDate: generated.examDate || '',
-      applyUrl: resolved.applyUrl || '',
-      url: `https://jobarchive.in/${collection}/${slug}/`,
-    });
     console.log(`  Created draft article: src/content/${collection}/${slug}.md`);
   }
 
@@ -933,14 +906,6 @@ async function main() {
   delete state.processedIds;
   state.lastRunAt = new Date().toISOString();
   await fs.writeFile(STATE_PATH, JSON.stringify(state, null, 2) + '\n', 'utf8');
-
-  if (process.env.TELEGRAM_QUEUE_PATH) {
-    await fs.writeFile(
-      process.env.TELEGRAM_QUEUE_PATH,
-      JSON.stringify(publishedItems, null, 2) + '\n',
-      'utf8'
-    );
-  }
 
   console.log(`Done. Created or updated ${changedCount} post(s).`);
 }
