@@ -101,11 +101,15 @@ function stripHtml(html) {
     .trim();
 }
 
-function extractLabeledLinks(html) {
+function extractPostBody(html) {
   const bodyMatch =
     html.match(/<div[^>]*class=["'][^"']*post-body[^"']*["'][^>]*>([\s\S]*?)<div[^>]*class=["'][^"']*post-footer/i) ||
     [null, html];
-  const body = bodyMatch[1] || html;
+  return bodyMatch[1] || html;
+}
+
+function extractLabeledLinks(html) {
+  const body = extractPostBody(html);
 
   const byUrl = new Map();
   const anchorRegex = /<a\b[^>]*href=["']([^"']+)["'][^>]*>([\s\S]*?)<\/a>/gi;
@@ -116,15 +120,17 @@ function extractLabeledLinks(html) {
       const host = u.hostname.toLowerCase();
       if (BLOCKED_DOMAINS.some((d) => host === d || host.endsWith(`.${d}`))) continue;
       if (!['http:', 'https:'].includes(u.protocol)) continue;
+      if (/\.(?:jpg|jpeg|png|webp|gif|svg)(?:\?|$)/i.test(u.pathname)) continue;
       const anchorText = stripHtml(m[2]).slice(0, 60);
-      const beforeText = stripHtml(body.slice(Math.max(0, m.index - 180), m.index)).slice(-70);
+      const rawBefore = body.slice(Math.max(0, m.index - 600), m.index).replace(/^[^<]*>/, '');
+      const beforeText = stripHtml(rawBefore).slice(-90);
       const combined = anchorText && !/^click\s*here$/i.test(anchorText)
         ? anchorText
         : beforeText
           ? `${beforeText} (${anchorText || 'Link'})`
           : anchorText || u.hostname;
       const urlStr = u.toString();
-      if (!byUrl.has(urlStr)) byUrl.set(urlStr, combined.slice(0, 100));
+      if (!byUrl.has(urlStr)) byUrl.set(urlStr, combined.slice(0, 120));
     } catch {
       // ignore invalid URLs
     }
@@ -225,6 +231,10 @@ async function loadExistingCatalog() {
       const examDate = extractFrontmatterField(raw, 'examDate');
       const vacancies = extractFrontmatterField(raw, 'vacancies');
       const status = extractFrontmatterField(raw, 'status');
+      const officialWebsite = extractFrontmatterField(raw, 'officialWebsite');
+      const officialNotification = extractFrontmatterField(raw, 'officialNotification');
+      const applyUrl = extractFrontmatterField(raw, 'applyUrl');
+      const actionUrl = extractFrontmatterField(raw, 'actionUrl');
       const verified = extractFrontmatterField(raw, 'verified') === 'true';
       const featured = extractFrontmatterField(raw, 'featured') === 'true';
 
@@ -240,6 +250,10 @@ async function loadExistingCatalog() {
         examDate,
         vacancies,
         status,
+        officialWebsite,
+        officialNotification,
+        applyUrl,
+        actionUrl,
         verified,
         featured,
         normTitle: normalizeText(title),
@@ -320,7 +334,64 @@ function normalizeImportantLinks(rawLinks, excludeUrls = []) {
   return out;
 }
 
-function buildJobMarkdown(data, existing = null) {
+function inferLinksFromLabeledLinks(labeledLinks = []) {
+  let applyUrl = '';
+  let officialNotification = '';
+  let officialWebsite = '';
+
+  for (const item of labeledLinks) {
+    const label = String(item?.label || '');
+    const url = sanitizeUrl(item?.url, '');
+    if (!url) continue;
+
+    if (!applyUrl && /\b(apply|application|registration|online\s*form|admit\s*card|result|merit\s*list|answer\s*key|download\s*link)\b/i.test(label)) {
+      applyUrl = url;
+    } else if (!officialNotification && (/\b(notification|advertisement|advt|corrigendum|notice|prospectus|brochure)\b/i.test(label) || /\.pdf(?:\?|$)/i.test(url))) {
+      officialNotification = url;
+    } else if (!officialWebsite && /\b(official\s*website|website|home\s*page|portal)\b/i.test(label)) {
+      officialWebsite = url;
+    }
+  }
+
+  if (!officialWebsite) {
+    officialWebsite = sanitizeUrl(labeledLinks.find((l) => l?.url)?.url, '');
+  }
+
+  return { applyUrl, officialNotification, officialWebsite };
+}
+
+function resolveUrls({ data, existing = null, labeledLinks = [] }) {
+  const inferred = inferLinksFromLabeledLinks(labeledLinks);
+  const pick = (...candidates) => {
+    for (const c of candidates) {
+      const clean = sanitizeUrl(c, '');
+      if (clean) return clean;
+    }
+    return '';
+  };
+
+  const rawWebsite = sanitizeUrl(data.officialWebsite, '');
+  const nonGenericWebsite = rawWebsite && rawWebsite !== 'https://assam.gov.in' ? rawWebsite : '';
+
+  const officialWebsite =
+    pick(nonGenericWebsite, inferred.officialWebsite, existing?.officialWebsite) || 'https://assam.gov.in';
+  const officialNotification = pick(
+    data.officialNotification,
+    inferred.officialNotification,
+    existing?.officialNotification
+  );
+  const applyUrl = pick(
+    data.applyUrl,
+    data.actionUrl,
+    inferred.applyUrl,
+    existing?.applyUrl,
+    existing?.actionUrl
+  );
+
+  return { officialWebsite, officialNotification, applyUrl };
+}
+
+function buildJobMarkdown(data, existing = null, labeledLinks = []) {
   const nowIso = new Date().toISOString();
   const category = ALLOWED_JOB_CATEGORIES.has(data.category) ? data.category : 'assam-government-jobs';
   const quals = Array.isArray(data.qualification)
@@ -331,7 +402,11 @@ function buildJobMarkdown(data, existing = null) {
     ? data.districts.map((d) => String(d).toLowerCase().trim()).filter(Boolean)
     : [];
 
-  const officialWebsite = sanitizeUrl(data.officialWebsite);
+  const { officialWebsite, officialNotification, applyUrl } = resolveUrls({
+    data,
+    existing,
+    labeledLinks,
+  });
 
   const lines = [
     '---',
@@ -365,11 +440,9 @@ function buildJobMarkdown(data, existing = null) {
 
   lines.push(`status: ${yamlStr(data.status || 'open')}`);
   lines.push(`officialWebsite: ${yamlStr(officialWebsite)}`);
-  const officialNotification = sanitizeUrl(data.officialNotification, '');
   if (officialNotification) {
     lines.push(`officialNotification: ${yamlStr(officialNotification)}`);
   }
-  const applyUrl = sanitizeUrl(data.applyUrl, '');
   if (applyUrl) {
     lines.push(`applyUrl: ${yamlStr(applyUrl)}`);
   }
@@ -454,9 +527,13 @@ function buildJobMarkdown(data, existing = null) {
   return lines.join('\n');
 }
 
-function buildPortalNoticeMarkdown(collection, data, existing = null) {
+function buildPortalNoticeMarkdown(collection, data, existing = null, labeledLinks = []) {
   const nowIso = new Date().toISOString();
-  const officialWebsite = sanitizeUrl(data.officialWebsite);
+  const { officialWebsite, officialNotification, applyUrl } = resolveUrls({
+    data,
+    existing,
+    labeledLinks,
+  });
 
   const lines = [
     '---',
@@ -496,12 +573,11 @@ function buildPortalNoticeMarkdown(collection, data, existing = null) {
   }
 
   lines.push(`officialWebsite: ${yamlStr(officialWebsite)}`);
-  const officialNotification = sanitizeUrl(data.officialNotification, '');
   if (officialNotification) {
     lines.push(`officialNotification: ${yamlStr(officialNotification)}`);
   }
   lines.push(`actionLabel: ${yamlStr(data.actionLabel || 'Visit Official Portal')}`);
-  const actionUrl = sanitizeUrl(data.applyUrl || data.actionUrl, officialWebsite);
+  const actionUrl = applyUrl || officialWebsite;
   lines.push(`actionUrl: ${yamlStr(actionUrl)}`);
   const extraLinks = normalizeImportantLinks(data.importantLinks, [
     officialWebsite,
@@ -745,7 +821,7 @@ async function main() {
     const matchedPost = findMatchingPost(title, null, catalog);
     const fullHtml = await fetchFullPostHtml(entry, rawHtml);
     const labeledLinks = extractLabeledLinks(fullHtml);
-    const factDigest = stripHtml(fullHtml);
+    const factDigest = stripHtml(extractPostBody(fullHtml));
 
     console.log(
       matchedPost
@@ -773,8 +849,8 @@ async function main() {
       const col = matchedPost.collection;
       const markdown =
         col === 'jobs'
-          ? buildJobMarkdown(generated, matchedPost)
-          : buildPortalNoticeMarkdown(col, generated, matchedPost);
+          ? buildJobMarkdown(generated, matchedPost, labeledLinks)
+          : buildPortalNoticeMarkdown(col, generated, matchedPost, labeledLinks);
 
       await fs.writeFile(matchedPost.filePath, markdown, 'utf8');
       changedCount += 1;
@@ -800,8 +876,8 @@ async function main() {
 
     const markdown =
       collection === 'jobs'
-        ? buildJobMarkdown(generated)
-        : buildPortalNoticeMarkdown(collection, generated);
+        ? buildJobMarkdown(generated, null, labeledLinks)
+        : buildPortalNoticeMarkdown(collection, generated, null, labeledLinks);
 
     const outPath = path.join(CONTENT_ROOT, collection, `${slug}.md`);
     await fs.writeFile(outPath, markdown, 'utf8');
