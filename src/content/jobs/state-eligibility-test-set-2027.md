@@ -8,12 +8,29 @@ qualification:
   - "Post Graduate"
 publishedAt: "2026-12-23"
 updatedAt: "2026-12-23T10:30:50.717Z"
+applicationStart: "2026-12-23"
+applicationEnd: "2027-01-31"
 examDate: "28th March 2027"
 status: "open"
-officialWebsite: "https://assam.gov.in"
+officialWebsite: "https://sletne.org"
+officialNotification: "https://sletne.org/pdf/notice/noticeset27.pdf"
+applyUrl: "https://sletneonline.co.in/SLETNE/register"
+importantLinks:
+  - label: "Candidate Login"
+    url: "https://sletneonline.co.in/SLETNE/login"
+  - label: "Information Brochure (2026–2027)"
+    url: "https://sletne.org/pdf/Information_Brochure_of_2026-2027.pdf"
+  - label: "SLET Syllabus"
+    url: "https://sletne.org/syllabus.html"
+  - label: "Download Attestation Form"
+    url: "https://sletneonline.co.in/download/attestation.pdf"
 selectionProcess:
   - "Written Examination (MCQ, Matching, Assertion and Reasoning, True and False)"
 importantDates:
+  - label: "Online Application Start"
+    date: "23 Dec 2026"
+  - label: "Last Date to Apply Online"
+    date: "31 Jan 2027"
   - label: "Exam Date"
     date: "28 Mar 2027"
 featured: false
@@ -33,6 +50,6 @@ The State Level Eligibility Test Commission (SLET), Assam (NE Region) has announ
 
 ## How to Apply
 
-1. Visit the official SLET Commission Assam website when registration opens.
-2. Read the official notification carefully to check eligibility criteria and guidelines.
-3. Fill out the online application form with the required details and submit before the last date.
+1. Visit the official SLET Commission Assam registration portal (`sletneonline.co.in/SLETNE/register`) or `sletne.org`.
+2. Read the official SET 2027 notification and Information Brochure carefully to verify subject eligibility.
+3. Register, fill out the online application form, upload required documents/attestation form, pay the exam fee, and submit before **31st January 2027**.
