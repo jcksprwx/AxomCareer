@@ -112,42 +112,59 @@ function extractLabeledLinks(html) {
   const body = extractPostBody(html);
 
   const byUrl = new Map();
-  const anchorRegex = /<a\b[^>]*href=["']([^"']+)["'][^>]*>([\s\S]*?)<\/a>/gi;
-  let m;
-  while ((m = anchorRegex.exec(body)) !== null) {
+  const addLink = (rawHref, labelText) => {
     try {
-      const u = new URL(m[1].trim());
+      const u = new URL(rawHref.trim());
       const host = u.hostname.toLowerCase();
-      if (BLOCKED_DOMAINS.some((d) => host === d || host.endsWith(`.${d}`))) continue;
-      if (!['http:', 'https:'].includes(u.protocol)) continue;
-      if (/\.(?:jpg|jpeg|png|webp|gif|svg)(?:\?|$)/i.test(u.pathname)) continue;
-      const anchorText = stripHtml(m[2]).slice(0, 60);
-      const rawBefore = body.slice(Math.max(0, m.index - 600), m.index).replace(/^[^<]*>/, '');
-      const beforeText = stripHtml(rawBefore).slice(-90);
-      const combined = anchorText && !/^click\s*here$/i.test(anchorText)
-        ? anchorText
-        : beforeText
-          ? `${beforeText} (${anchorText || 'Link'})`
-          : anchorText || u.hostname;
+      if (BLOCKED_DOMAINS.some((d) => host === d || host.endsWith(`.${d}`))) return;
+      if (!['http:', 'https:'].includes(u.protocol)) return;
+      if (/\.(?:jpg|jpeg|png|webp|gif|svg)(?:\?|$)/i.test(u.pathname)) return;
       const urlStr = u.toString();
-      if (!byUrl.has(urlStr)) byUrl.set(urlStr, combined.slice(0, 120));
+      const cleanLabel = String(labelText || '').replace(/\s+/g, ' ').trim().slice(0, 120);
+      if (!byUrl.has(urlStr) || (cleanLabel && byUrl.get(urlStr) === u.hostname)) {
+        byUrl.set(urlStr, cleanLabel || u.hostname);
+      }
     } catch {
       // ignore invalid URLs
     }
+  };
+
+  // 1. Parse table rows first so deeply nested <span> tags don't hide column-1 labels
+  const rowRegex = /<tr\b[^>]*>([\s\S]*?)<\/tr>/gi;
+  let rowMatch;
+  while ((rowMatch = rowRegex.exec(body)) !== null) {
+    const rowHtml = rowMatch[1];
+    const cells = [...rowHtml.matchAll(/<(?:td|th)\b[^>]*>([\s\S]*?)<\/(?:td|th)>/gi)].map((c) => c[1]);
+    if (cells.length < 2) continue;
+    const rowLabel = stripHtml(cells[0]).slice(0, 80);
+    const cellLinks = [...rowHtml.matchAll(/<a\b[^>]*href=["']([^"']+)["'][^>]*>([\s\S]*?)<\/a>/gi)];
+    for (const a of cellLinks) {
+      const anchorText = stripHtml(a[2]).slice(0, 60);
+      const label = anchorText && !/^click\s*here$/i.test(anchorText)
+        ? (rowLabel ? `${rowLabel} - ${anchorText}` : anchorText)
+        : (rowLabel || anchorText);
+      addLink(a[1], label);
+    }
+  }
+
+  // 2. Parse remaining anchors in body with wider lookback for nested <span> tags
+  const anchorRegex = /<a\b[^>]*href=["']([^"']+)["'][^>]*>([\s\S]*?)<\/a>/gi;
+  let m;
+  while ((m = anchorRegex.exec(body)) !== null) {
+    const anchorText = stripHtml(m[2]).slice(0, 60);
+    const rawBefore = body.slice(Math.max(0, m.index - 1200), m.index).replace(/^[^<]*>/, '');
+    const beforeText = stripHtml(rawBefore).slice(-90);
+    const combined = anchorText && !/^click\s*here$/i.test(anchorText)
+      ? anchorText
+      : beforeText
+        ? `${beforeText} (${anchorText || 'Link'})`
+        : anchorText;
+    addLink(m[1], combined);
   }
 
   const rawMatches = body.match(/https?:\/\/[^\s"'<>()]+/gi) || [];
   for (const raw of rawMatches) {
-    try {
-      const u = new URL(raw.replace(/[),.;]+$/, ''));
-      const host = u.hostname.toLowerCase();
-      if (BLOCKED_DOMAINS.some((d) => host === d || host.endsWith(`.${d}`))) continue;
-      if (!['http:', 'https:'].includes(u.protocol)) continue;
-      const urlStr = u.toString();
-      if (!byUrl.has(urlStr)) byUrl.set(urlStr, u.hostname);
-    } catch {
-      // ignore invalid URLs
-    }
+    addLink(raw.replace(/[),.;]+$/, ''), '');
   }
 
   return Array.from(byUrl.entries())
@@ -158,19 +175,30 @@ function extractLabeledLinks(html) {
 async function fetchFullPostHtml(entry, fallbackHtml) {
   const altUrl = (entry?.link || []).find((l) => l?.rel === 'alternate')?.href;
   if (!altUrl) return fallbackHtml;
-  try {
-    const res = await fetch(altUrl, {
-      headers: { 'User-Agent': 'Mozilla/5.0 (compatible; JobArchiveBot/1.0)' },
-    });
-    if (res.ok) {
-      const fullHtml = await res.text();
-      if (fullHtml && fullHtml.length > fallbackHtml.length) {
-        return fullHtml;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    try {
+      const res = await fetch(altUrl, {
+        headers: {
+          'User-Agent':
+            'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
+          Accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+          'Accept-Language': 'en-US,en;q=0.9',
+        },
+      });
+      if (res.ok) {
+        const fullHtml = await res.text();
+        if (fullHtml && fullHtml.length > fallbackHtml.length && /post-body/i.test(fullHtml)) {
+          return fullHtml;
+        }
+      } else {
+        console.warn(`  fetchFullPostHtml HTTP ${res.status} for ${altUrl} (attempt ${attempt + 1})`);
       }
+    } catch (err) {
+      console.warn(`  fetchFullPostHtml error for ${altUrl} (attempt ${attempt + 1}): ${err?.message || err}`);
     }
-  } catch {
-    // fallback to feed HTML
+    await sleep(1500 * (attempt + 1));
   }
+  console.warn(`  Falling back to feed summary HTML for ${altUrl} (links may be incomplete)`);
   return fallbackHtml;
 }
 
