@@ -14,7 +14,7 @@ applicationEnd: "2027-01-14"
 status: "open"
 officialWebsite: "https://uiic.co.in/"
 officialNotification: "https://uiic.co.in/web/sites/default/files/Recruitment_UiiC/Uiic-assistant-notification-2026.pdf"
-applyUrl: "https://uiic.co.in/"
+applyUrl: "https://ibpsreg.ibps.in/uiiclajul26/"
 ageLimit: "21 to 30 years as on 30 November 2026"
 applicationFee: "Rs. 1000/-"
 selectionProcess:

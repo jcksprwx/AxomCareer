@@ -114,7 +114,7 @@ function extractLabeledLinks(html) {
   const byUrl = new Map();
   const addLink = (rawHref, labelText) => {
     try {
-      const u = new URL(rawHref.trim());
+      const u = new URL(rawHref.trim().replace(/&amp;/gi, '&'));
       const host = u.hostname.toLowerCase();
       if (BLOCKED_DOMAINS.some((d) => host === d || host.endsWith(`.${d}`))) return;
       if (!['http:', 'https:'].includes(u.protocol)) return;
@@ -175,9 +175,13 @@ function extractLabeledLinks(html) {
 async function fetchFullPostHtml(entry, fallbackHtml) {
   const altUrl = (entry?.link || []).find((l) => l?.rel === 'alternate')?.href;
   if (!altUrl) return fallbackHtml;
-  for (let attempt = 0; attempt < 3; attempt++) {
+  const mobileUrl = altUrl.includes('?') ? `${altUrl}&m=1` : `${altUrl}?m=1`;
+  const candidates = [altUrl, mobileUrl, altUrl];
+
+  for (let attempt = 0; attempt < candidates.length; attempt++) {
+    const targetUrl = candidates[attempt];
     try {
-      const res = await fetch(altUrl, {
+      const res = await fetch(targetUrl, {
         headers: {
           'User-Agent':
             'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
@@ -191,12 +195,12 @@ async function fetchFullPostHtml(entry, fallbackHtml) {
           return fullHtml;
         }
       } else {
-        console.warn(`  fetchFullPostHtml HTTP ${res.status} for ${altUrl} (attempt ${attempt + 1})`);
+        console.warn(`  fetchFullPostHtml HTTP ${res.status} for ${targetUrl} (attempt ${attempt + 1})`);
       }
     } catch (err) {
-      console.warn(`  fetchFullPostHtml error for ${altUrl} (attempt ${attempt + 1}): ${err?.message || err}`);
+      console.warn(`  fetchFullPostHtml error for ${targetUrl} (attempt ${attempt + 1}): ${err?.message || err}`);
     }
-    await sleep(1500 * (attempt + 1));
+    await sleep(2000 * (attempt + 1));
   }
   console.warn(`  Falling back to feed summary HTML for ${altUrl} (links may be incomplete)`);
   return fallbackHtml;
@@ -408,13 +412,15 @@ function resolveUrls({ data, existing = null, labeledLinks = [] }) {
     inferred.officialNotification,
     existing?.officialNotification
   );
-  const applyUrl = pick(
-    data.applyUrl,
-    data.actionUrl,
-    inferred.applyUrl,
-    existing?.applyUrl,
-    existing?.actionUrl
-  );
+
+  const norm = (u) => String(u || '').replace(/\/+$/, '');
+  const rawApply = pick(data.applyUrl, data.actionUrl);
+  const applyIsGenericHomepage =
+    rawApply && (norm(rawApply) === norm(officialWebsite) || norm(rawApply) === 'https://assam.gov.in');
+  const applyUrl =
+    (applyIsGenericHomepage && inferred.applyUrl)
+      ? inferred.applyUrl
+      : pick(rawApply, inferred.applyUrl, existing?.applyUrl, existing?.actionUrl);
 
   return { officialWebsite, officialNotification, applyUrl };
 }

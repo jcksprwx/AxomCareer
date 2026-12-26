@@ -7,7 +7,7 @@ examDate: "24 January 2027"
 status: "Admit Card Available"
 location: "Assam"
 officialWebsite: "https://animalhusbandry.assam.gov.in/"
-officialNotification: "https://portal.asseb.in/recruitment/slrcg3/uploads/SLRC_ClassIII_25122026_Notice_written_exam_for_72_posts_AH&amp;Vety.pdf"
+officialNotification: "https://portal.asseb.in/recruitment/slrcg3/uploads/SLRC_ClassIII_25122026_Notice_written_exam_for_72_posts_AH&Vety.pdf"
 actionLabel: "Download Admit Card"
 actionUrl: "https://animalhusbandry.assam.gov.in/"
 importantLinks:
