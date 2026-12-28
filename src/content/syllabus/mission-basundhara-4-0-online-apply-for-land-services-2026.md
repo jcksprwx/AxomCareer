@@ -2,9 +2,9 @@
 title: "Mission Basundhara 4.0 – Online Apply for Land Services"
 organization: "Revenue and Disaster Management Department, Assam"
 publishedAt: "2026-12-27"
-updatedAt: "2026-12-27T18:30:44.357Z"
+updatedAt: "2026-12-28T10:31:05.164Z"
 status: "open"
-location: "All India / Assam"
+location: "Assam"
 examName: "Mission Basundhara 4.0"
 sectionType: "career-guidance"
 officialWebsite: "https://basundhara.assam.gov.in/"
@@ -30,15 +30,15 @@ tags:
   - "Assam Land Services"
   - "Revenue Department Assam"
   - "Land Records"
-description: "Apply online for Mission Basundhara 4.0 land services launched by the Government of Assam to simplify land records, mutation, and revenue procedures."
+description: "Apply online for Mission Basundhara 4.0 land services in Assam. Check out standard operating procedures, required steps, and direct links."
 ---
 
 ## Overview
 
-Mission Basundhara 4.0 is an initiative launched by the Government of Assam on 26th December 2026 to modernise revenue administration, simplify land-related services, and resolve long-pending land ownership issues. It introduces 33 citizen-centric services including digital pattas, name correction, and land partition.
+Mission Basundhara 4.0 is a comprehensive land reform initiative launched by the Government of Assam to simplify citizen-centric land services and modernize revenue administration. The initiative offers 33 digital services including multi-generational mutation, name correction, and digital pattas to ensure transparent land ownership rights.
 
 ## Important Steps & Instructions
 
-1. Visit the official Mission Basundhara portal or Sewa Setu online platform.
-2. Navigate to the desired land service such as name correction or multi-generational mutation.
-3. Fill in the required application details, upload necessary documents, and submit your request online.
+1. Visit the official Mission Basundhara portal or the Sewa Setu service link.
+2. Select the desired land-related service and log in using your credentials.
+3. Fill in the required details, upload necessary documents, and submit your application online.
