@@ -15,6 +15,7 @@ applicationStart: "2026-12-27"
 applicationEnd: "2027-01-06"
 status: "open"
 officialWebsite: "https://assam.gov.in"
+applyUrl: "mailto:gyanmarga2018@gmail.com"
 ageLimit: "Not specified"
 applicationFee: "Nil"
 selectionProcess:

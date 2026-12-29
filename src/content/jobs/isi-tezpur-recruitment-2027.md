@@ -13,7 +13,12 @@ updatedAt: "2026-12-26T18:31:02.427Z"
 applicationStart: "2026-12-08"
 applicationEnd: "2027-01-21"
 status: "open"
-officialWebsite: "https://assam.gov.in"
+officialWebsite: "https://www.isine.ac.in/"
+officialNotification: "https://www.isine.ac.in/files/career/2026/advertisement_%20for_engagement_of_Apprentice.pdf"
+applyUrl: "https://forms.gle/DPwrUNHgfgiQT5Db8"
+importantLinks:
+  - label: "Official Corrigendum"
+    url: "https://www.isine.ac.in/files/career/2026/corrigendum_apprentics.pdf"
 ageLimit: "18 to 25 years"
 applicationFee: "Nil"
 importantDates:
