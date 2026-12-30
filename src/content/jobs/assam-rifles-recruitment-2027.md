@@ -12,7 +12,12 @@ updatedAt: "2026-12-30T02:31:03.915Z"
 applicationStart: "2026-12-29"
 applicationEnd: "2027-01-18"
 status: "open"
-officialWebsite: "https://assam.gov.in"
+officialWebsite: "https://www.assamrifles.gov.in"
+officialNotification: "https://drive.google.com/uc?export=download&id=1ViXH3Knvqr1QZcZokzh-RywIeYPjmioj"
+applyUrl: "https://assamrifles.mha.gov.in/onlineapp/Default.aspx"
+importantLinks:
+  - label: "Last Date Extension Notice"
+    url: "https://drive.google.com/uc?export=download&id=13Y3C101MnfTXzkChULCpfxjgCymJ3I8k"
 ageLimit: "18 to 23/25 years"
 applicationFee: "Rs. 100/-"
 selectionProcess:

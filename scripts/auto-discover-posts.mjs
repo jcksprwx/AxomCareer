@@ -1,5 +1,9 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import { execFile } from 'node:child_process';
+import { promisify } from 'node:util';
+
+const execFileAsync = promisify(execFile);
 
 const FEED_URL = 'https://www.assamcareer.com/feeds/posts/default?alt=json&max-results=20';
 const STATE_PATH = path.resolve('scripts/auto-post-state.json');
@@ -177,9 +181,34 @@ function extractLabeledLinks(html) {
     .map(([url, label]) => ({ label, url }));
 }
 
+async function fetchViaCurl(url) {
+  try {
+    const { stdout } = await execFileAsync(
+      'curl',
+      [
+        '-sL',
+        '--compressed',
+        '--max-time',
+        '20',
+        '-A',
+        'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
+        '-H',
+        'Accept: text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+        '-H',
+        'Referer: https://www.assamcareer.com/',
+        url,
+      ],
+      { maxBuffer: 5 * 1024 * 1024 }
+    );
+    return stdout || '';
+  } catch {
+    return '';
+  }
+}
+
 async function fetchFullPostHtml(entry, fallbackHtml) {
   const altUrl = (entry?.link || []).find((l) => l?.rel === 'alternate')?.href;
-  if (!altUrl) return fallbackHtml;
+  if (!altUrl) return { html: fallbackHtml, isFull: false };
   const mobileUrl = altUrl.includes('?') ? `${altUrl}&m=1` : `${altUrl}?m=1`;
   const candidates = [altUrl, mobileUrl, altUrl];
 
@@ -192,12 +221,13 @@ async function fetchFullPostHtml(entry, fallbackHtml) {
             'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
           Accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
           'Accept-Language': 'en-US,en;q=0.9',
+          Referer: 'https://www.assamcareer.com/',
         },
       });
       if (res.ok) {
         const fullHtml = await res.text();
         if (fullHtml && fullHtml.length > fallbackHtml.length && /post-body/i.test(fullHtml)) {
-          return fullHtml;
+          return { html: fullHtml, isFull: true };
         }
       } else {
         console.warn(`  fetchFullPostHtml HTTP ${res.status} for ${targetUrl} (attempt ${attempt + 1})`);
@@ -207,8 +237,15 @@ async function fetchFullPostHtml(entry, fallbackHtml) {
     }
     await sleep(2000 * (attempt + 1));
   }
-  console.warn(`  Falling back to feed summary HTML for ${altUrl} (links may be incomplete)`);
-  return fallbackHtml;
+
+  // Fallback to curl (different TLS/HTTP2 fingerprint if Node fetch is challenged)
+  const curlHtml = await fetchViaCurl(altUrl);
+  if (curlHtml && curlHtml.length > fallbackHtml.length && /post-body/i.test(curlHtml)) {
+    return { html: curlHtml, isFull: true };
+  }
+
+  console.warn(`  Could not fetch full post HTML for ${altUrl}; will retry on next run`);
+  return { html: fallbackHtml, isFull: false };
 }
 
 function slugify(text) {
@@ -858,7 +895,12 @@ async function main() {
     if (processedEntries[entryId] === updatedStamp) continue;
 
     const matchedPost = findMatchingPost(title, null, catalog);
-    const fullHtml = await fetchFullPostHtml(entry, rawHtml);
+    await sleep(1000);
+    const { html: fullHtml, isFull } = await fetchFullPostHtml(entry, rawHtml);
+    if (!isFull) {
+      console.log(`  Deferred "${title}" because full page HTML could not be fetched (will retry next run).`);
+      continue;
+    }
     const labeledLinks = extractLabeledLinks(fullHtml);
     const factDigest = stripHtml(extractPostBody(fullHtml));
 

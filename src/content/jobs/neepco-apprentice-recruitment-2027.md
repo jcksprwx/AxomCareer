@@ -14,7 +14,12 @@ updatedAt: "2026-12-30T02:31:22.114Z"
 applicationStart: "2026-12-24"
 applicationEnd: "2027-01-02"
 status: "open"
-officialWebsite: "https://assam.gov.in"
+officialWebsite: "https://neepco.co.in/"
+officialNotification: "https://neepco.co.in/neepco/sites/default/files/2026-12/appadvtneepcotm02_241226_0.pdf"
+applyUrl: "https://nats.education.gov.in/"
+importantLinks:
+  - label: "Online Application Form (ITI Trade Apprentice - NAPS)"
+    url: "http://www.apprenticeshipindia.gov.in"
 ageLimit: "18 to 28 years"
 applicationFee: "Nil"
 selectionProcess:
