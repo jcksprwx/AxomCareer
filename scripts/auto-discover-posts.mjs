@@ -381,10 +381,10 @@ function normalizeMarkdownTables(md) {
   return text;
 }
 
-function sanitizeUrl(url, fallback = 'https://assam.gov.in') {
+function sanitizeUrl(url, fallback = 'https://assam.gov.in', allowMailto = false) {
   try {
     const parsed = new URL(String(url || ''));
-    if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
+    if (parsed.protocol === 'https:' || parsed.protocol === 'http:' || (allowMailto && parsed.protocol === 'mailto:')) {
       return parsed.toString();
     }
   } catch {
@@ -415,11 +415,13 @@ function inferLinksFromLabeledLinks(labeledLinks = []) {
 
   for (const item of labeledLinks) {
     const label = String(item?.label || '');
-    const url = sanitizeUrl(item?.url, '');
+    const url = sanitizeUrl(item?.url, '', true);
     if (!url) continue;
 
     if (!applyUrl && /\b(apply|application|registration|online\s*form|admit\s*card|result|merit\s*list|answer\s*key|download\s*link)\b/i.test(label)) {
       applyUrl = url;
+    } else if (url.startsWith('mailto:')) {
+      continue;
     } else if (!officialNotification && (/\b(notification|advertisement|advt|corrigendum|notice|prospectus|brochure)\b/i.test(label) || /\.pdf(?:\?|$)/i.test(url))) {
       officialNotification = url;
     } else if (!officialWebsite && /\b(official\s*website|website|home\s*page|portal)\b/i.test(label)) {
@@ -456,13 +458,13 @@ function resolveUrls({ data, existing = null, labeledLinks = [] }) {
   );
 
   const norm = (u) => String(u || '').replace(/\/+$/, '');
-  const rawApply = pick(data.applyUrl, data.actionUrl);
+  const rawApply = sanitizeUrl(data.applyUrl, '', true) || sanitizeUrl(data.actionUrl, '', true);
   const applyIsGenericHomepage =
     rawApply && (norm(rawApply) === norm(officialWebsite) || norm(rawApply) === 'https://assam.gov.in');
   const applyUrl =
     (applyIsGenericHomepage && inferred.applyUrl)
       ? inferred.applyUrl
-      : pick(rawApply, inferred.applyUrl, existing?.applyUrl, existing?.actionUrl);
+      : rawApply || inferred.applyUrl || sanitizeUrl(existing?.applyUrl, '', true) || sanitizeUrl(existing?.actionUrl, '', true);
 
   return { officialWebsite, officialNotification, applyUrl };
 }
@@ -903,6 +905,10 @@ async function main() {
     }
     const labeledLinks = extractLabeledLinks(fullHtml);
     const factDigest = stripHtml(extractPostBody(fullHtml));
+    const emailMatch = factDigest.match(/\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b/);
+    if (emailMatch && !labeledLinks.some((l) => /apply|application/i.test(l.label))) {
+      labeledLinks.push({ label: 'Application Email', url: `mailto:${emailMatch[0]}` });
+    }
 
     console.log(
       matchedPost
